@@ -4,7 +4,7 @@ A single-user lifting log for a home gym. Record reps as you finish each set, re
 
 **Workout logging.** The Go app saves sets in PostgreSQL. The standalone prototype remains separate.
 
-The planned Go and HTMX app will run in Docker on a home server with local PostgreSQL, a mounted YAML routine and a one-way Google Sheets backup. Restrict access to the trusted home network or an authenticated reverse proxy.
+See the [home server setup and one-time spreadsheet import guide](DEPLOYMENT.md). The Go and HTMX app can run in Docker on a home server with local PostgreSQL, a mounted YAML routine and a one-way Google Sheets backup. Restrict access to the trusted home network or an authenticated reverse proxy.
 
 Keep workout history and Google credentials outside version control.
 

@@ -1,0 +1,12 @@
+# Allow only build inputs. In particular, never transfer .env or private exports.
+**
+!go.mod
+!go.sum
+!/*.go
+!internal/**/*.go
+!migrations/*.sql
+!web/*.html
+!web/*.css
+!web/*.js
+!web/htmx.LICENSE
+**/*_test.go

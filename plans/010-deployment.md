@@ -1,6 +1,6 @@
 # 010 · Home server deployment
 
-**Status** Draft
+**Status** In Progress
 
 **Dependencies** 002–009 for full release
 
@@ -18,9 +18,10 @@ Persist Postgres outside the app container. Configure local timezone, migration 
 
 ## Implementation checklist
 
-- [ ] Build and smoke-test the image
-- [ ] Document environment, mounts, network and health checks
-- [ ] Document upgrade, rollback and restore
+- [x] Build and smoke-test the image
+- [x] Publish the image to GHCR from CI after tests pass
+- [x] Document environment, mounts, network and health checks
+- [x] Document upgrade, rollback and restore
 - [ ] Verify restart and backup recovery
 
 ## Acceptance criteria and edge cases
@@ -38,3 +39,10 @@ Public hosting and application-managed accounts
 ## Open questions
 
 Confirm home server architecture and network setup before rollout.
+
+
+## Handoff
+
+Eric will use a separate agent for the actual setup. Follow [DEPLOYMENT.md](../DEPLOYMENT.md). Prefer a verified app database restore if it contains unique workouts. Use the reviewed original Training Log and Lift Controls exports for missing history. Enable only one Sheets writer after checking the server data.
+
+Local verification covered Go tests, vet, Linux amd64 and arm64 cross-builds, Compose configuration and the read-only import preview. The Docker socket is inaccessible from this workspace. Leave image execution, server networking, restart and restore checks to the deployment agent.

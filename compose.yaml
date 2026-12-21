@@ -1,0 +1,44 @@
+name: workout-buddy
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: workout_buddy
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the server environment file}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d workout_buddy"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    image: workout-buddy:${APP_TAG:-local}
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DATABASE_URL: postgres://postgres@db:5432/workout_buddy?sslmode=disable
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the server environment file}
+      TZ: ${TZ:-America/New_York}
+      SHEETS_CONFIG: ${BACKUP_CONFIG:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8080:8080"
+    volumes:
+      - type: bind
+        source: ${CONFIG_DIR:?Set CONFIG_DIR in the server environment file}
+        target: /config
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  data:
