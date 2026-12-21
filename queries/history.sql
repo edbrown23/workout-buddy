@@ -1,5 +1,5 @@
 -- name: HistoryPage :many
-SELECT w.id,w.routine_day,w.workout_date,w.completed_at,
+SELECT w.id,w.routine_day,w.workout_date,w.completed_at, EXISTS(SELECT 1 FROM imported_sessions i WHERE i.workout_id=w.id) AS imported,
        count(DISTINCT e.id) FILTER (WHERE e.state='done') AS lifts,
        count(s.id) AS sets
 FROM workouts w
@@ -22,3 +22,6 @@ SELECT id FROM workouts WHERE id=$1 AND completed_at IS NOT NULL;
 -- name: ReviseCompleted :one
 UPDATE workouts SET revision=revision+1
 WHERE id=$1 AND completed_at IS NOT NULL RETURNING revision;
+
+-- name: SeedLoad :one
+SELECT weight_lb FROM imported_loads WHERE exercise_key=$1;

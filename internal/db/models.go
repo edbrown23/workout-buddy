@@ -21,6 +21,17 @@ type ExerciseLog struct {
 	NextLb       *float64
 }
 
+type ImportedLoad struct {
+	ExerciseKey string
+	WeightLb    float64
+}
+
+type ImportedSession struct {
+	WorkoutID  int64
+	SourceDate pgtype.Date
+	SourceData []byte
+}
+
 type Workout struct {
 	ID          int64
 	RoutineDay  string

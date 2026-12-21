@@ -22,7 +22,7 @@ func (q *Queries) CompletedWorkout(ctx context.Context, id int64) (int64, error)
 }
 
 const historyPage = `-- name: HistoryPage :many
-SELECT w.id,w.routine_day,w.workout_date,w.completed_at,
+SELECT w.id,w.routine_day,w.workout_date,w.completed_at, EXISTS(SELECT 1 FROM imported_sessions i WHERE i.workout_id=w.id) AS imported,
        count(DISTINCT e.id) FILTER (WHERE e.state='done') AS lifts,
        count(s.id) AS sets
 FROM workouts w
@@ -39,6 +39,7 @@ type HistoryPageRow struct {
 	RoutineDay  string
 	WorkoutDate pgtype.Date
 	CompletedAt pgtype.Timestamptz
+	Imported    bool
 	Lifts       int64
 	Sets        int64
 }
@@ -57,6 +58,7 @@ func (q *Queries) HistoryPage(ctx context.Context, skipRows int32) ([]HistoryPag
 			&i.RoutineDay,
 			&i.WorkoutDate,
 			&i.CompletedAt,
+			&i.Imported,
 			&i.Lifts,
 			&i.Sets,
 		); err != nil {
@@ -124,4 +126,15 @@ func (q *Queries) ReviseCompleted(ctx context.Context, id int64) (int64, error) 
 	var revision int64
 	err := row.Scan(&revision)
 	return revision, err
+}
+
+const seedLoad = `-- name: SeedLoad :one
+SELECT weight_lb FROM imported_loads WHERE exercise_key=$1
+`
+
+func (q *Queries) SeedLoad(ctx context.Context, exerciseKey string) (float64, error) {
+	row := q.db.QueryRow(ctx, seedLoad, exerciseKey)
+	var weight_lb float64
+	err := row.Scan(&weight_lb)
+	return weight_lb, err
 }

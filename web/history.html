@@ -3,7 +3,7 @@
 <article class="session">
   <details class="past" hx-get="/history/session/{{.ID}}" hx-trigger="toggle once" hx-target="find .results" hx-swap="innerHTML">
     <summary>{{.WorkoutDate.Time.Format "Jan 2, 2006"}} · {{.RoutineDay}}
-      <span>{{.Lifts}} exercises · {{.Sets}} sets · Finished {{.CompletedAt.Time.Local.Format "Jan 2, 3:04 PM"}}</span>
+      <span>{{.Lifts}} exercises · {{.Sets}} sets · {{if .Imported}}Imported{{else}}Finished {{.CompletedAt.Time.Local.Format "Jan 2, 3:04 PM"}}{{end}}</span>
     </summary>
     <div class="results">Loading…</div>
   </details>
@@ -33,7 +33,7 @@
   <h3>{{.Plan.Name}}</h3>
   {{if eq .State "skipped"}}Skipped
   {{else}}
-    <small>Target {{.Plan.Prescription}}{{if eq .Plan.Load "per_dumbbell"}} · per dumbbell{{end}}</small>
+    <small>{{if .Plan.Target}}Target {{.Plan.Prescription}}{{else}}Imported · target unknown{{end}}{{if eq .Plan.Load "per_dumbbell"}} · per dumbbell{{end}}</small>
     {{template "performance" .}}
     {{if not .Rir}}<small>RIR unknown · </small>{{end}}
     <small>Next {{if .NextLb}}{{.NextLb}} lb{{else}}unknown{{end}}</small>

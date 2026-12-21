@@ -143,6 +143,15 @@ func run() error {
 	return server.ListenAndServe()
 }
 func main() {
+	if len(os.Args) > 1 {
+		if os.Args[1] != "import-history" {
+			log.Fatal("unknown command")
+		}
+		if err := importHistory(os.Args[2:]); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if err := run(); err != nil {
 		log.Fatal(err)
 	}

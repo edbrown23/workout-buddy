@@ -80,3 +80,17 @@ History lists completed sessions by workout date, newest first, with ten session
 Choose **Edit sets or notes** and save a set or the exercise summary separately. Save one change before starting another. Corrections refresh the displayed exercise and advance the session revision for future backups. The most recent completed decision for each lift supplies the default for new sessions. An already-started session retains its working weight.
 
 Open **Recent sessions** in an active exercise to review the last five completed performances without navigating away.
+
+## Historical import
+
+Keep private input outside the repository. Export Training Log.csv and Lift Controls.csv with their original three introductory rows and column headers. Previous Log is excluded. Preview with the following command.
+
+```sh
+go run . import-history -dir /path/to/private/exports
+```
+
+The preview reads files only. It checks duplicates within the input. When approved, append `-apply` to run migrations and import in one data transaction. Existing workouts on the same date, changed imports and conflicting seed weights stop the import. Identical imports are skipped. An existing manual next-weight decision takes precedence over Lift Controls. Already-started workouts keep their working defaults.
+
+Optional review.json in the same directory accepts CarryDay (reuse the preceding resolved date when both fields are blank), TrainingSHA256 (hex digest of the reviewed CSV), and maps keyed by sheet row such as "Training Log:12". Dates supplies ISO dates for blank cells, Counts supplies reviewed comma-separated counts (empty for a zero-only attempt), Tops marks additional singles and UnknownWeight preserves an uncertain weight as text. Regenerate and recheck overrides if rows change. Review metadata and CSV files must stay private.
+
+Dates come from explicit values and Monday-relative weekdays. Blank weights remain unknown. Only explicit completed counts produce sets. The importer retains original rows and source references in PostgreSQL, with free-form RIR, rest, decisions and exceptions in the exercise notes. Imported timestamps represent dates only.

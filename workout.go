@@ -126,6 +126,14 @@ func snapshot(ctx context.Context, q *db.Queries, w int64, cfg routine.Config, k
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return err
 	}
+	if weight == nil {
+		seed, err := q.SeedLoad(ctx, key)
+		if err == nil {
+			weight = &seed
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+	}
 	if weight == nil && plan.Load == "bodyweight" {
 		weight = new(float64)
 	}
