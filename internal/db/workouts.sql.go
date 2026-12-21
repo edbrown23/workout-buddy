@@ -37,7 +37,7 @@ func (q *Queries) AddExercise(ctx context.Context, arg AddExerciseParams) error 
 
 const claimCard = `-- name: ClaimCard :one
 UPDATE exercise_logs SET request_id=$3
-WHERE id=$1 AND workout_id=$2 AND request_id=$4 RETURNING id, workout_id, exercise_key, prescription, working_lb, request_id
+WHERE id=$1 AND workout_id=$2 AND request_id=$4 RETURNING id, workout_id, exercise_key, prescription, working_lb, request_id, state, rir, notes, next_lb
 `
 
 type ClaimCardParams struct {
@@ -62,6 +62,10 @@ func (q *Queries) ClaimCard(ctx context.Context, arg ClaimCardParams) (ExerciseL
 		&i.Prescription,
 		&i.WorkingLb,
 		&i.RequestID,
+		&i.State,
+		&i.Rir,
+		&i.Notes,
+		&i.NextLb,
 	)
 	return i, err
 }
@@ -128,7 +132,7 @@ func (q *Queries) EditSet(ctx context.Context, arg EditSetParams) (int64, error)
 }
 
 const listExercises = `-- name: ListExercises :many
-SELECT id, workout_id, exercise_key, prescription, working_lb, request_id FROM exercise_logs WHERE workout_id=$1 ORDER BY id
+SELECT id, workout_id, exercise_key, prescription, working_lb, request_id, state, rir, notes, next_lb FROM exercise_logs WHERE workout_id=$1 ORDER BY id
 `
 
 func (q *Queries) ListExercises(ctx context.Context, workoutID int64) ([]ExerciseLog, error) {
@@ -147,6 +151,10 @@ func (q *Queries) ListExercises(ctx context.Context, workoutID int64) ([]Exercis
 			&i.Prescription,
 			&i.WorkingLb,
 			&i.RequestID,
+			&i.State,
+			&i.Rir,
+			&i.Notes,
+			&i.NextLb,
 		); err != nil {
 			return nil, err
 		}

@@ -30,9 +30,10 @@ type screen struct {
 }
 type card struct {
 	db.ExerciseLog
-	Plan routine.Exercise
-	Sets []db.WorkoutSet
-	Open bool
+	Plan     routine.Exercise
+	Sets     []db.WorkoutSet
+	Open     bool
+	Previous *card
 }
 
 func (c card) Choices() []int {
@@ -45,12 +46,27 @@ func (c card) Choices() []int {
 }
 
 func readCard(ctx context.Context, q *db.Queries, e db.ExerciseLog) (card, error) {
-	c := card{ExerciseLog: e, Open: true}
+	c := card{ExerciseLog: e, Open: e.State == "active"}
 	if err := json.Unmarshal(e.Prescription, &c.Plan); err != nil {
 		return c, err
 	}
 	sets, err := q.ListSets(ctx, e.ID)
 	c.Sets = sets
+	if err != nil {
+		return c, err
+	}
+	previous, err := q.PreviousExercise(ctx, e.ExerciseKey)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return c, nil
+	}
+	if err != nil {
+		return c, err
+	}
+	c.Previous = &card{ExerciseLog: previous}
+	if err := json.Unmarshal(previous.Prescription, &c.Previous.Plan); err != nil {
+		return c, err
+	}
+	c.Previous.Sets, err = q.ListSets(ctx, previous.ID)
 	return c, err
 }
 
@@ -74,12 +90,14 @@ func (s *screen) load(ctx context.Context, pool *pgxpool.Pool) error {
 		for k, v := range s.Routine.Exercises {
 			s.Available[k] = v
 		}
-		for i, e := range entries {
+		opened := false
+		for _, e := range entries {
 			c, err := readCard(ctx, q, e)
 			if err != nil {
 				return err
 			}
-			c.Open = i == 0
+			c.Open = !opened && e.State == "active"
+			opened = opened || c.Open
 			s.Cards = append(s.Cards, c)
 			delete(s.Available, e.ExerciseKey)
 		}
@@ -98,8 +116,11 @@ func snapshot(ctx context.Context, q *db.Queries, w int64, cfg routine.Config, k
 	if err != nil {
 		return err
 	}
-	var weight *float64
-	if plan.Load == "bodyweight" {
+	weight, err := q.LastDecision(ctx, key)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
+	if weight == nil && plan.Load == "bodyweight" {
 		weight = new(float64)
 	}
 	return q.AddExercise(ctx, db.AddExerciseParams{WorkoutID: w, ExerciseKey: key, Prescription: string(data), WorkingLb: weight, RequestID: rand.Text()})
@@ -186,6 +207,9 @@ func workoutHandler(pool *pgxpool.Pool, cfg routine.Config, views *template.Temp
 			if _, err := q.TouchWorkout(ctx, id); err != nil {
 				return err
 			}
+			if f.Get("op") == "end" {
+				return finishWorkout(ctx, q, id, f.Has("skip_remaining"))
+			}
 			if f.Get("op") == "add" {
 				return snapshot(ctx, q, id, cfg, f.Get("key"))
 			}
@@ -195,19 +219,24 @@ func workoutHandler(pool *pgxpool.Pool, cfg routine.Config, views *template.Temp
 			if err != nil {
 				return err
 			}
-			if err := changeSet(ctx, q, &entry, f); err != nil {
+			if err := updateExercise(ctx, q, &entry, f); err != nil {
 				return err
 			}
 			result, err = readCard(ctx, q, entry)
 			return err
 		})
 		switch {
+		case errors.Is(err, unfinished):
+			http.Error(w, unfinished.Error(), 422)
 		case errors.Is(err, invalid):
-			http.Error(w, "Check the weight and count.", 422)
+			http.Error(w, "Check the exercise state, weight, and count.", 422)
 		case errors.Is(err, pgx.ErrNoRows):
 			http.Error(w, "Workout changed. Reload to check saved sets.", 409)
 		case err != nil:
 			http.Error(w, "Save unconfirmed. Reload to check saved sets.", 503)
+		case f.Get("op") == "end" && r.Header.Get("HX-Request") == "true":
+			w.Header().Set("HX-Redirect", "/")
+			w.WriteHeader(200)
 		case result.ID != 0 && r.Header.Get("HX-Request") == "true":
 			if views.ExecuteTemplate(w, "card", result) != nil {
 				return

@@ -29,6 +29,16 @@
           <button name="op" value="add">Add exercise</button>
         </form>
         {{end}}
+        <details class="finish end">
+          <summary>Finish workout</summary>
+          <form method="post" action="/workout" hx-post="/workout" hx-swap="none">
+            <input type="hidden" name="workout" value="{{.Session.ID}}">
+            <div class="pending"></div>
+            <label><input name="skip_remaining" type="checkbox"> Skip all untouched exercises</label>
+            <button class="primary" name="op" value="end">Save workout</button>
+            <output role="status"></output>
+          </form>
+        </details>
       {{else}}
       {{template "picker" .}}
       {{range $day := .Routine.Weekdays}}

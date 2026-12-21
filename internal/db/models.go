@@ -15,6 +15,10 @@ type ExerciseLog struct {
 	Prescription []byte
 	WorkingLb    *float64
 	RequestID    string
+	State        string
+	Rir          *int32
+	Notes        string
+	NextLb       *float64
 }
 
 type Workout struct {

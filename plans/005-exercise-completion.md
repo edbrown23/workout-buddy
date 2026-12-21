@@ -1,6 +1,6 @@
 # 005 · Exercise and workout completion
 
-**Status** Draft
+**Status** Complete
 
 **Dependencies** 004
 
@@ -18,10 +18,10 @@ Store a single numeric RIR, notes, explicit next load and completion state. Use 
 
 ## Implementation checklist
 
-- [ ] Build completion form and next-card advance
-- [ ] Handle skipped and optional exercises
-- [ ] Finalize sessions with unfinished work clearly identified
-- [ ] Restore last decision on the next session
+- [x] Build completion form and next-card advance
+- [x] Handle skipped and optional exercises
+- [x] Finalize sessions with unfinished work clearly identified
+- [x] Restore last decision on the next session
 
 ## Acceptance criteria and edge cases
 
@@ -38,3 +38,9 @@ Recommendations, per-set RIR and separate recovery fields
 ## Open questions
 
 None currently.
+
+## Verification — accepted December 21, 2026
+
+The completion form appears after any set. Saving a workout requires explicit confirmation for untouched exercises and blocks unfinished logged exercises. Only finalized sessions contribute previous notes and next loads.
+
+Disposable PGlite tests covered mixed sets, fractional and zero weights, skipped lifts, backdated decisions, separate squat variations, reopening and early completion. A jsdom check against the compiled Go server covered increment selection, saving notes and zero RIR, automatic advancement and reopening. Native PostgreSQL and phone verification remain outstanding.

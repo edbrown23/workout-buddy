@@ -14,11 +14,19 @@
 {{end}}
 
 {{define "card"}}
-<article class="lift" id="lift-{{.ID}}" hx-target="closest article" hx-swap="outerHTML" hx-sync="closest article:drop" hx-request='{"timeout":12000}'>
+<article class="lift" data-state="{{.State}}" data-name="{{.Plan.Name}}" data-count="{{len .Sets}}" id="lift-{{.ID}}" hx-target="closest article" hx-swap="outerHTML" hx-sync="closest article:drop" hx-request='{"timeout":12000}'>
   <details {{if .Open}}open{{end}}>
     <summary>{{.Plan.Name}}{{if .Plan.Optional}} · Optional{{end}}
       <span>{{.Plan.Prescription}}{{if .Plan.RIR}} · RIR {{.Plan.RIR}}+{{end}} · {{len .Sets}} logged</span>
+      {{if eq .State "done"}}<span class="done">✓ Finished · Next {{.NextLb}} lb{{if .Rir}} · RIR {{.Rir}}{{end}}</span>{{else if eq .State "skipped"}}<span>Skipped</span>{{end}}
     </summary>
+    {{if ne .State "active"}}
+      {{if eq .State "done"}}{{template "performance" .}}{{end}}
+      <form method="post" action="/workout" hx-post="/workout">
+        {{template "identity" .}}<button name="op" value="reopen">Reopen exercise</button>
+      </form>
+    {{else}}
+    {{with .Previous}}<aside><strong>Last time</strong>{{template "performance" .}}</aside>{{end}}
     <small>{{.Plan.Instructions}}</small>
     {{range $i,$s := .Sets}}
     <details class="record">
@@ -54,7 +62,43 @@
         <button name="op" value="top">★ Log top set</button>
       </form>
     </details>
+    {{if .Sets}}
+      <details class="finish">
+        <summary>Finish exercise</summary>
+        <form method="post" action="/workout" hx-post="/workout">
+          {{template "identity" .}}
+          <label>Fewest reps left (RIR)
+            <input name="rir" type="number" min="0" inputmode="numeric" placeholder="Optional" value="{{if .Rir}}{{.Rir}}{{end}}">
+          </label>
+          <label>Next weight (lb)
+            <input name="next" type="number" min="0" step="any" required inputmode="decimal" value="{{if .NextLb}}{{.NextLb}}{{else if .WorkingLb}}{{.WorkingLb}}{{end}}">
+          </label>
+          {{if .WorkingLb}}
+          <div class="quick" data-base="{{.WorkingLb}}">
+            {{range .Plan.Increments}}<button type="button" data-step="-{{.}}">−{{.}}</button>{{end}}
+            <button type="button" data-step="0">Hold</button>
+            {{range .Plan.Increments}}<button type="button" data-step="{{.}}">+{{.}}</button>{{end}}
+          </div>
+          {{end}}
+          <label class="notes">Notes<textarea name="notes" rows="3" placeholder="How did it feel?">{{.Notes}}</textarea></label>
+          <button class="primary" name="op" value="finish">Save &amp; finish exercise</button>
+        </form>
+      </details>
+    {{else}}
+      <form method="post" action="/workout" hx-post="/workout">
+        {{template "identity" .}}<button name="op" value="skip">Skip exercise</button>
+      </form>
+    {{end}}
+    {{end}}
     <output role="status"></output>
   </details>
 </article>
+{{end}}
+
+{{define "performance"}}
+<div>
+  {{range $i,$s := .Sets}}{{if $i}} · {{end}}{{if .IsTop}}★ {{end}}{{if .WeightLb}}{{.WeightLb}} lb × {{end}}{{.Amount}}{{if or (eq $.Plan.Unit "seconds") (eq $.Plan.Unit "seconds_per_side")}}s{{end}}{{end}}
+  {{if .Rir}} · RIR {{.Rir}}{{end}}
+</div>
+{{if .Notes}}<p class="memo">{{.Notes}}</p>{{end}}
 {{end}}

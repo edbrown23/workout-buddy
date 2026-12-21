@@ -53,3 +53,13 @@ input[type=checkbox] { vertical-align: middle; accent-color: var(--lime) }
 output { color: #ffcf74 }
 .htmx-request { opacity: .65; pointer-events: none }
 .hint { flex-basis: 100%; font-size: 13px }
+aside { background: #141618; margin: 6px 0 12px; padding: 12px; border-radius: 10px }
+aside strong, summary .done { color: var(--lime) }
+.memo { white-space: pre-wrap; overflow-wrap: anywhere; color: white }
+.finish { margin-top: 12px }
+.finish > summary { background: var(--lime); color: #182207; padding: 12px; border-radius: 10px; text-align: center }
+.finish > summary::marker { color: #182207 }
+.notes, .end form > *, output { flex-basis: 100% }
+textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; background: #101113; color: white; font: 16px system-ui; border-radius: 10px }
+.pending { white-space: pre-line }
+button:disabled { opacity: .45; cursor: default }

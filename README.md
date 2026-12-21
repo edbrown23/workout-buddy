@@ -56,10 +56,19 @@ The server validates configuration before connecting to PostgreSQL.
 
 ## Log a workout
 
-Choose a weekday to start. The server uses its local timezone for the date and suggested routine. Set TZ=America/New_York in the server environment for Eastern time. The most recently used unfinished session opens on return. Switch routine keeps separate sessions. Until Plan 005 adds completion, selecting the same day resumes its existing session.
+Choose a weekday to start. The server uses its local timezone for the date and suggested routine. Set TZ=America/New_York in the server environment for Eastern time. The most recently used unfinished session opens on return. Switch routine keeps separate sessions. Selecting the same day resumes its unfinished session or starts a fresh one after completion.
 
 Enter pounds (zero means bodyweight), then tap the completed reps or seconds. Set weight saves the default without recording a set. Custom count or top set supports other amounts and separate top weights. Tap an existing set to edit or delete it. Add exercise offers configured lifts that are absent from the session.
 
 A save refreshes only its exercise. If the response is lost, reload to check the saved sets. A stale card cannot submit a second write with the same token. Started exercises keep their original configuration after YAML edits.
 
 The integration tests write sample sessions to TEST_DATABASE_URL. Use a disposable database only.
+
+
+## Finish an exercise or workout
+
+After at least one set, expand **Finish exercise**. Enter optional RIR and notes, then choose the next weight using Hold, a configured step or a custom value. The starting value comes from the working weight. If you recorded only a top set without a working weight, enter the next weight yourself.
+
+**Save & finish exercise** saves the summary and opens the next active card. Reopen a finished or skipped exercise to change it before saving the workout.
+
+**Finish workout** lists any logged lifts that still need review and lets you explicitly skip untouched exercises. After saving, starting a new workout loads the latest completed decision for each exercise. Skips preserve the previous decision.
