@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/edbrown23/workout-buddy/internal/backup"
 	"github.com/edbrown23/workout-buddy/internal/db"
 	"github.com/edbrown23/workout-buddy/internal/routine"
 )
@@ -112,5 +113,71 @@ func TestDatabaseURL(t *testing.T) {
 	t.Setenv("DATABASE_URL", override)
 	if databaseURL() != override {
 		t.Fatal("DATABASE_URL override ignored")
+	}
+}
+
+func TestBackupOff(t *testing.T) {
+	h := routes(nil, routine.Config{}, nil)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/backup/status", nil))
+	if w.Code != 200 || w.Body.String() != "Sheets backup off" {
+		t.Fatal(w.Body.String())
+	}
+}
+
+func TestLocalEnv(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if err := loadEnv(); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SHEETS_CONFIG", "/existing")
+	t.Setenv("BUDDY_ENV_TEST", "")
+	if err := os.Unsetenv("BUDDY_ENV_TEST"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(".env", []byte("SHEETS_CONFIG=/other\nBUDDY_ENV_TEST=loaded\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := loadEnv(); err != nil || os.Getenv("BUDDY_ENV_TEST") != "loaded" || os.Getenv("SHEETS_CONFIG") != "/existing" {
+		t.Fatal("incorrect .env precedence")
+	}
+}
+
+func TestSharedSyncStatus(t *testing.T) {
+	h := routes(nil, routine.Config{}, nil)
+	for _, path := range []string{"/", "/history", "/progress"} {
+		for _, partial := range []bool{false, true} {
+			r := httptest.NewRequest("GET", path, nil)
+			want := 1
+			if partial {
+				r.Header.Set("HX-Request", "true")
+				want = 0
+			}
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if strings.Count(w.Body.String(), `hx-get="/backup/status"`) != want {
+				t.Errorf("status count for %s partial=%v", path, partial)
+			}
+		}
+	}
+}
+
+func TestWorkbookLink(t *testing.T) {
+	path := t.TempDir() + "/sheets.json"
+	if err := os.WriteFile(path, []byte(`{"client_id":"demo","client_secret":"private-value","refresh_token":"private-token","workbook":"Example_123-abc"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, config := range []string{"", path} {
+		worker := backup.New(t.Context(), nil, config)
+		h := appRoutes(nil, routine.Config{}, nil, worker)
+		for _, route := range []string{"/", "/history", "/progress"} {
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, httptest.NewRequest("GET", route, nil))
+			body := w.Body.String()
+			link := `href="https://docs.google.com/spreadsheets/d/Example_123-abc/edit" target="_blank" rel="noopener noreferrer"`
+			if strings.Contains(body, link) != (config != "") || strings.Contains(body, "private-") {
+				t.Errorf("unexpected workbook link or credentials on %s", route)
+			}
+		}
 	}
 }

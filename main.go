@@ -12,10 +12,12 @@ import (
 	"os"
 	"time"
 
+	"github.com/edbrown23/workout-buddy/internal/backup"
 	"github.com/edbrown23/workout-buddy/internal/db"
 	"github.com/edbrown23/workout-buddy/internal/routine"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/joho/godotenv"
 	"github.com/pressly/goose/v3"
 )
 
@@ -61,8 +63,16 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 }
 
 func routes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Context) (int32, error)) http.Handler {
+	return appRoutes(pool, cfg, check, nil)
+}
+func appRoutes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Context) (int32, error), worker *backup.Worker) http.Handler {
 	mux := http.NewServeMux()
-	views := template.Must(template.New("index.html").Funcs(template.FuncMap{"indexNumber": func(i int) int { return i + 1 }}).ParseFS(assets, "web/*.html"))
+	mux.HandleFunc("GET /backup/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprint(w, worker.Status())
+	})
+	views := template.Must(template.New("index.html").Funcs(template.FuncMap{"workbookURL": worker.WorkbookURL, "indexNumber": func(i int) int { return i + 1 }}).ParseFS(assets, "web/*.html"))
 	for _, path := range []string{"/web/workout.js", "/web/style.css", "/web/htmx.min.js"} {
 		mux.Handle("GET "+path, http.FileServerFS(assets))
 	}
@@ -138,11 +148,31 @@ func run() error {
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
-	server := http.Server{Addr: addr, Handler: routes(pool, cfg, db.New(pool).CheckDatabase), ReadHeaderTimeout: 5 * time.Second}
+	workerCtx, stop := context.WithCancel(context.Background())
+	defer stop()
+	worker := backup.New(workerCtx, pool, os.Getenv("SHEETS_CONFIG"))
+	go worker.Run(workerCtx)
+	server := http.Server{Addr: addr, Handler: appRoutes(pool, cfg, db.New(pool).CheckDatabase, worker), ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("Listening on %s", addr)
 	return server.ListenAndServe()
 }
+func loadEnv() error {
+	if err := godotenv.Load(".env"); err != nil && !os.IsNotExist(err) {
+		return errors.New("cannot load .env: check permissions and syntax")
+	}
+	return nil
+}
+
 func main() {
+	if err := loadEnv(); err != nil {
+		log.Fatal(err)
+	}
+	if len(os.Args) == 3 && os.Args[1] == "setup-sheets" {
+		if err := backup.Setup(os.Args[2], os.Getenv("SHEETS_CONFIG")); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if len(os.Args) > 1 {
 		if os.Args[1] != "import-history" {
 			log.Fatal("unknown command")

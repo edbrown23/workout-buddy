@@ -9,7 +9,10 @@
 <script defer src="/web/workout.js"></script>
 </head>
 <body hx-history="false">
-<header><span><svg width="36" height="26" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 13H34M5 7V19M11 3V23M25 3V23M31 7V19"/></svg> Workout Buddy</span><small>Workout log</small></header>
+<header><span><svg width="36" height="26" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 13H34M5 7V19M11 3V23M25 3V23M31 7V19"/></svg> Workout Buddy</span>
+  {{with workbookURL}}<a class="sheet-link" href="{{.}}" target="_blank" rel="noopener noreferrer">Open sheet ↗</a>{{end}}
+  <small class="sync-status" role="status" hx-get="/backup/status" hx-trigger="load, every 30s" hx-swap="innerHTML">Checking Google Sheets…</small>
+</header>
 {{template "screen" .}}
 </body>
 </html>

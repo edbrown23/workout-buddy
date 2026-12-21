@@ -32,6 +32,12 @@ type ImportedSession struct {
 	SourceData []byte
 }
 
+type SheetBackup struct {
+	Workbook      string
+	SyncedVersion *string
+	SyncedAt      pgtype.Timestamptz
+}
+
 type Workout struct {
 	ID          int64
 	RoutineDay  string

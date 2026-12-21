@@ -94,3 +94,34 @@ The preview reads files only. It checks duplicates within the input. When approv
 Optional review.json in the same directory accepts CarryDay (reuse the preceding resolved date when both fields are blank), TrainingSHA256 (hex digest of the reviewed CSV), and maps keyed by sheet row such as "Training Log:12". Dates supplies ISO dates for blank cells, Counts supplies reviewed comma-separated counts (empty for a zero-only attempt), Tops marks additional singles and UnknownWeight preserves an uncertain weight as text. Regenerate and recheck overrides if rows change. Review metadata and CSV files must stay private.
 
 Dates come from explicit values and Monday-relative weekdays. Blank weights remain unknown. Only explicit completed counts produce sets. The importer retains original rows and source references in PostgreSQL, with free-form RIR, rest, decisions and exceptions in the exercise notes. Imported timestamps represent dates only.
+
+## Google Sheets backup
+
+Backup is optional. Leave SHEETS_CONFIG unset to run locally without Google. One server process manages a dedicated workbook owned by the Google account that signs in. The server never needs the URL of the routine spreadsheet.
+
+### One-time setup on your Mac
+
+1. Create or select a personal project in [Google Cloud](https://console.cloud.google.com/). Enable the [Google Sheets API](https://console.cloud.google.com/apis/library/sheets.googleapis.com).
+2. Configure Google Auth Platform branding and audience. For an external app in Testing, add your Google account as a test user. Select the drive.file scope under Data Access. This limits access to files used with the app.
+3. Create an OAuth client of type **Desktop app** in [Clients](https://console.cloud.google.com/auth/clients). Download its JSON outside this repository. Adjust the client file path below.
+4. From the project root, run the setup command and open the printed URL in a browser on this same Mac. Choose your personal account and approve the request. The terminal prints the link to the new **Workout Buddy Backup** workbook.
+
+```sh
+export SHEETS_CONFIG="$HOME/.config/workout-buddy/authorized.json"
+go run . setup-sheets "$HOME/Downloads/client_secret.json"
+go run .
+```
+
+The app and CLI automatically read an optional .env from the working directory. Existing environment variables take precedence. You can put SHEETS_CONFIG in .env using an absolute path instead of exporting it. Keep the downloaded desktop OAuth client separate from the generated authorized.json file. Keep SHEETS_CONFIG set when starting the app, and use the same database configuration as usual. The shared header checks /backup/status every 30 seconds. The timestamp shows the last successful upload in the server’s timezone and stays visible during retries. The initial sync includes completed and imported workouts. A new empty database waits for the first completed workout.
+
+The private file at SHEETS_CONFIG contains the refresh token, client credentials and destination ID. Keep it outside Git with mode 0600. On the home server, mount this file read-only for the application user and set SHEETS_CONFIG to its mounted path. No browser is needed on the server. To reauthorize, rerun setup with the same file, client and account, then restart the server. Existing configuration reuses the workbook. A new configuration creates a new workbook.
+
+Google's [refresh token expiration rules](https://developers.google.com/identity/protocols/oauth2#expiration) include a seven-day lifetime for an external project in Testing using this scope. For unattended use, move the OAuth app to production once ready.
+
+### Sync behavior
+
+The worker checks completed session revisions every 30 seconds. When changes are pending, it replaces the managed values in Training Log and Sets together from one database snapshot. Treat both tabs as read-only mirrors. Keep tab names unchanged. Do not point test databases at your real workbook.
+
+Training Log contains one row per exercise including skips, with separate working and top set summaries. Sets keeps each recorded set in order. Zero pounds means bodyweight, a blank set load or ? in a summary means unknown. IDs are text. Notes are literal text.
+
+Failures retry in the background with delays up to five minutes. Check connectivity and authorization if failures persist. Use one worker per destination. This is a full mirror of completed workout data. Keep independent PostgreSQL backups for database recovery.

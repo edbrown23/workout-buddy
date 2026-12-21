@@ -1,0 +1,7 @@
+# Local OAuth files and private import data
+client_secret*.json
+sheets.json
+review.json
+Training Log.csv
+Lift Controls.csv
+.env
