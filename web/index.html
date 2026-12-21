@@ -15,17 +15,31 @@
 {{define "screen"}}
 <div id="screen">
   <main>
-    <h1>{{.}}</h1>
-    <article>
-      {{if eq . "Workout"}}<h2>No routine loaded</h2>Workout days will appear here once your routine is configured.
-      {{else if eq . "History"}}<h2>No workouts yet</h2>Completed sessions will appear here.
-      {{else}}<h2>No lift history yet</h2>Track changes in your weights and reps here.{{end}}
-    </article>
+    <h1>{{.Title}}</h1>
+    {{if eq .Title "Workout"}}
+      {{range $day := .Routine.Weekdays}}
+      <article>
+        <h2>{{$day}}</h2>
+        {{range $key := index $.Routine.Days $day}}
+        {{with index $.Routine.Exercises $key}}
+        <details>
+          <summary>{{.Name}}{{if .Optional}} <small>Optional</small>{{end}}
+            <span>{{.Prescription}}{{if .RIR}} · RIR {{.RIR}}+{{end}}</span>
+          </summary>
+          {{.Instructions}}
+          {{if eq .Load "per_dumbbell"}}<div>Log pounds per dumbbell.</div>{{end}}
+        </details>
+        {{end}}
+        {{end}}
+      </article>
+      {{end}}
+      {{else if eq .Title "History"}}<article><h2>No workouts yet</h2>Completed sessions will appear here.</article>
+      {{else}}<article><h2>No lift history yet</h2>Track changes in your weights and reps here.</article>{{end}}
   </main>
   <nav aria-label="Main" hx-boost="true" hx-target="#screen" hx-swap="outerHTML" hx-push-url="true">
-    <a href="/" {{if eq . "Workout"}}aria-current="page"{{end}}>Workout</a>
-    <a href="/history" {{if eq . "History"}}aria-current="page"{{end}}>History</a>
-    <a href="/progress" {{if eq . "Progress"}}aria-current="page"{{end}}>Progress</a>
+    <a href="/" {{if eq .Title "Workout"}}aria-current="page"{{end}}>Workout</a>
+    <a href="/history" {{if eq .Title "History"}}aria-current="page"{{end}}>History</a>
+    <a href="/progress" {{if eq .Title "Progress"}}aria-current="page"{{end}}>Progress</a>
   </nav>
 </div>
 {{end}}

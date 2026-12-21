@@ -4,6 +4,7 @@ import (
 	"context"
 	"embed"
 	"errors"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"log"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/edbrown23/workout-buddy/internal/db"
+	"github.com/edbrown23/workout-buddy/internal/routine"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
@@ -51,7 +53,7 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return err
 }
 
-func routes(check func(context.Context) (int32, error)) http.Handler {
+func routes(cfg routine.Config, check func(context.Context) (int32, error)) http.Handler {
 	mux := http.NewServeMux()
 	views := template.Must(template.ParseFS(assets, "web/index.html"))
 	for _, path := range []string{"/web/style.css", "/web/htmx.min.js"} {
@@ -80,7 +82,10 @@ func routes(check func(context.Context) (int32, error)) http.Handler {
 			}
 			w.Header().Set("Vary", "HX-Request, HX-History-Restore-Request")
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			if err := views.ExecuteTemplate(w, name, title); err != nil {
+			if err := views.ExecuteTemplate(w, name, struct {
+				Title   string
+				Routine routine.Config
+			}{title, cfg}); err != nil {
 				log.Print("could not render page")
 			}
 		})
@@ -89,6 +94,14 @@ func routes(check func(context.Context) (int32, error)) http.Handler {
 }
 
 func run() error {
+	path := os.Getenv("ROUTINE_PATH")
+	if path == "" {
+		path = "routine.yaml"
+	}
+	cfg, err := routine.Load(path)
+	if err != nil {
+		return fmt.Errorf("load routine: %w", err)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	pool, err := connect(ctx, os.Getenv("DATABASE_URL"))
@@ -103,7 +116,7 @@ func run() error {
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
-	server := http.Server{Addr: addr, Handler: routes(db.New(pool).CheckDatabase), ReadHeaderTimeout: 5 * time.Second}
+	server := http.Server{Addr: addr, Handler: routes(cfg, db.New(pool).CheckDatabase), ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("Listening on %s", addr)
 	return server.ListenAndServe()
 }

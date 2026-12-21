@@ -1,6 +1,6 @@
 # 003 · Routine configuration
 
-**Status** Draft
+**Status** Complete
 
 **Dependencies** 002
 
@@ -18,9 +18,9 @@ Stable exercise keys separate main and easy squats. Define display name, day, or
 
 ## Implementation checklist
 
-- [ ] Transcribe Weekly Plan and Lift Controls prescriptions
-- [ ] Validate references, unique keys, ranges and units at startup
-- [ ] Expose day templates and a catalog for added exercises
+- [x] Transcribe Weekly Plan and Lift Controls prescriptions
+- [x] Validate references, unique keys, ranges and units at startup
+- [x] Expose day templates and a catalog for added exercises
 
 ## Acceptance criteria and edge cases
 
@@ -37,3 +37,7 @@ In-app routine editor and automatic progression
 ## Open questions
 
 None currently.
+
+## Verification — accepted December 21, 2026
+
+Compared all 20 prescriptions and day assignments with Weekly Plan and Lift Controls. Verified ordering, duplicate and missing keys, ranges, hold units, increments and schedule rendering. Go tests, vet and build passed. Reconnecting the smoke test to a reused PGlite instance failed at migration with default pgx settings and passed with simple protocol. Standard PostgreSQL verification remains outstanding. The schedule is read-only until Plan 004.

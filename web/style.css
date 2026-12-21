@@ -25,3 +25,9 @@ nav a {
   color: var(--muted); font-size: 14px; font-weight: 600;
 }
 nav a[aria-current], nav a:hover { color: var(--lime) }
+article + article { margin-top: 14px }
+details { border-top: 1px solid #303338; font-size: 14px }
+details[open] { padding-bottom: 12px }
+summary { padding: 12px 0; cursor: pointer; color: white; font-size: 16px; font-weight: 600 }
+summary::marker { color: var(--lime) }
+summary span { display: block; margin-left: 18px; font-size: 14px; color: var(--muted) }

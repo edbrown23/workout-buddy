@@ -43,3 +43,14 @@ TEST_DATABASE_URL='dbname=workout_buddy_test host=/tmp' go test -count=1 -v ./..
 Use a dedicated disposable database for the integration test. It applies migrations twice and checks the baseline and health response. Without TEST_DATABASE_URL this test skips.
 
 After editing SQL in migrations/ or queries/, run `go generate ./...` with sqlc v1.29.0 on PATH. Include regenerated internal/db files in the same change. Use new numbered migrations for schema changes.
+
+## Routine configuration
+
+The server reads routine.yaml from the working directory at startup. Set ROUTINE_PATH to override it with a mounted file. Restart after editing. Expand an exercise on the Workout tab to see its instructions.
+
+- Under days, list exercise keys in workout order under full weekday names. Keep keys stable when renaming exercises. Use distinct keys for variations that progress independently.
+- Define each key under exercises. Use [minimum, maximum] for sets and target, repeating the same number for fixed prescriptions. Only optional exercises can have a zero set minimum.
+- Units are reps, reps_per_leg, reps_per_side, seconds and seconds_per_side. Load is lb, per_dumbbell or bodyweight. Increments are positive choices in pounds. Use an empty list for unweighted exercises.
+- Omit rir when there is no target. Keep personal weights and notes out of the configuration.
+
+The server validates configuration before connecting to PostgreSQL.

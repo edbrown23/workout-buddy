@@ -11,10 +11,11 @@ import (
 	"time"
 
 	"github.com/edbrown23/workout-buddy/internal/db"
+	"github.com/edbrown23/workout-buddy/internal/routine"
 )
 
 func TestPages(t *testing.T) {
-	handler := routes(nil)
+	handler := routes(routine.Config{}, nil)
 	for _, path := range []string{"/", "/history", "/progress"} {
 		for _, mode := range []string{"full", "fragment", "restore"} {
 			r := httptest.NewRequest("GET", path, nil)
@@ -55,7 +56,7 @@ func TestDatabaseFailures(t *testing.T) {
 		}
 	}
 	w := httptest.NewRecorder()
-	routes(func(context.Context) (int32, error) { return 0, errors.New("secret") }).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
+	routes(routine.Config{}, func(context.Context) (int32, error) { return 0, errors.New("secret") }).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
 	if w.Code != http.StatusServiceUnavailable || strings.Contains(w.Body.String(), "secret") {
 		t.Fatal("incorrect failure response")
 	}
@@ -83,8 +84,21 @@ func TestPostgres(t *testing.T) {
 		}
 	}
 	w := httptest.NewRecorder()
-	routes(db.New(pool).CheckDatabase).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
+	routes(routine.Config{}, db.New(pool).CheckDatabase).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
 	if w.Code != 200 {
 		t.Fatal(w.Body.String())
+	}
+}
+
+func TestSchedule(t *testing.T) {
+	cfg, err := routine.Load("routine.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	routes(cfg, nil).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	html := w.Body.String()
+	if strings.Count(html, "<details>") != 20 || !strings.Contains(html, "RIR 4+") || !strings.Contains(html, "seconds/side") {
+		t.Fatal(html)
 	}
 }

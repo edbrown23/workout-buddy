@@ -1,0 +1,210 @@
+days:
+  Monday:
+    - back_squat_main
+    - bulgarian_split_squat
+    - calf_raise
+    - walking_lunge
+  Tuesday:
+    - bench_press
+    - overhead_press
+    - incline_db_press
+    - lateral_raise
+    - db_overhead_triceps_extension
+  Thursday:
+    - back_squat_easy
+    - deadlift
+    - romanian_deadlift
+    - side_plank
+  Friday:
+    - barbell_row
+    - single_arm_db_row
+    - db_curl
+    - rear_delt_fly
+    - plank
+    - lying_leg_raise
+    - hammer_curl
+
+exercises:
+  back_squat_main:
+    name: Back Squat — Main
+    sets: [3, 3]
+    target: [5, 5]
+    unit: reps
+    load: lb
+    rir: 2
+    increments: [2.5]
+    instructions: "Hold until all sets are controlled and recovery is good. Increase only when you choose."
+  bulgarian_split_squat:
+    name: Bulgarian Split Squat
+    sets: [3, 3]
+    target: [8, 8]
+    unit: reps_per_leg
+    load: lb
+    rir: 2
+    increments: [2.5]
+    instructions: "Keep volume steady while adding Thursday squats; reduce if hip fatigue builds."
+  calf_raise:
+    name: Calf Raise
+    sets: [3, 3]
+    target: [12, 15]
+    unit: reps
+    load: lb
+    rir: 1
+    increments: [5]
+    instructions: "Reach the upper rep target with control before adding weight."
+  walking_lunge:
+    name: Walking Lunge
+    sets: [2, 2]
+    target: [12, 12]
+    unit: reps_per_leg
+    load: lb
+    rir: 2
+    increments: [2.5]
+    optional: true
+    instructions: "Optional finisher when recovery is good; first Monday accessory to skip if fatigued."
+  bench_press:
+    name: Bench Press
+    sets: [4, 4]
+    target: [5, 5]
+    unit: reps
+    load: lb
+    rir: 2
+    increments: [2.5]
+    instructions: "No scheduled peak week. Hold, increase, or reduce independently."
+  overhead_press:
+    name: Overhead Press
+    sets: [3, 3]
+    target: [8, 8]
+    unit: reps
+    load: lb
+    rir: 2
+    increments: [2.5]
+    instructions: "Clean reps; keep shoulders comfortable."
+  incline_db_press:
+    name: Incline DB Press
+    sets: [3, 3]
+    target: [10, 10]
+    unit: reps
+    load: per_dumbbell
+    rir: 2
+    increments: [5]
+    instructions: "Record weight per dumbbell."
+  lateral_raise:
+    name: Lateral Raise
+    sets: [3, 3]
+    target: [12, 15]
+    unit: reps
+    load: lb
+    rir: 1
+    increments: [2.5]
+    instructions: "Controlled reps; reps can progress before weight."
+  back_squat_easy:
+    name: Back Squat — Easy
+    sets: [1, 2]
+    target: [5, 5]
+    unit: reps
+    load: lb
+    rir: 4
+    increments: [2.5]
+    instructions: "Ordinary squats. No hard pauses, heavy boxes, or grinding. Hold initially; do not increase both squat days together."
+  deadlift:
+    name: Deadlift
+    sets: [4, 4]
+    target: [5, 5]
+    unit: reps
+    load: lb
+    rir: 2
+    increments: [5]
+    instructions: "After easy squats. Adjust to readiness; no need to match squat progression."
+  romanian_deadlift:
+    name: Romanian Deadlift
+    sets: [0, 3]
+    target: [8, 8]
+    unit: reps
+    load: lb
+    rir: 3
+    increments: [5]
+    optional: true
+    instructions: "Optional only if hip/back recovery is good. Start at zero if fatigue is accumulating."
+  side_plank:
+    name: Side Plank
+    sets: [2, 3]
+    target: [20, 30]
+    unit: seconds_per_side
+    load: bodyweight
+    increments: []
+    optional: true
+    instructions: "Optional Thursday core; comfortable, controlled holds."
+  barbell_row:
+    name: Barbell Row
+    sets: [4, 4]
+    target: [6, 6]
+    unit: reps
+    load: lb
+    rir: 2
+    increments: [2.5]
+    instructions: "Keep torso position consistent; reduce weight when momentum replaces the intended movement."
+  single_arm_db_row:
+    name: Single-Arm DB Row
+    sets: [3, 3]
+    target: [10, 10]
+    unit: reps_per_side
+    load: per_dumbbell
+    rir: 2
+    increments: [5]
+    instructions: "Record weight per dumbbell."
+  db_curl:
+    name: DB Curl
+    sets: [3, 3]
+    target: [10, 12]
+    unit: reps
+    load: per_dumbbell
+    rir: 1
+    increments: [2.5]
+    instructions: "Superset with rear delt fly if helpful."
+  rear_delt_fly:
+    name: Rear Delt Fly
+    sets: [3, 3]
+    target: [12, 15]
+    unit: reps
+    load: per_dumbbell
+    rir: 1
+    increments: [2.5]
+    instructions: "Controlled range; record weight per dumbbell."
+  plank:
+    name: Plank
+    sets: [3, 3]
+    target: [30, 45]
+    unit: seconds
+    load: bodyweight
+    increments: []
+    instructions: "Friday core; stop before position deteriorates."
+  lying_leg_raise:
+    name: Lying Leg Raise
+    sets: [3, 3]
+    target: [10, 12]
+    unit: reps
+    load: bodyweight
+    rir: 2
+    increments: []
+    instructions: "Pair with planks; use a comfortable range."
+  hammer_curl:
+    name: Hammer Curl
+    sets: [2, 2]
+    target: [10, 12]
+    unit: reps
+    load: per_dumbbell
+    rir: 1
+    increments: [2.5]
+    optional: true
+    instructions: "Optional aesthetic extra if time and recovery allow."
+  db_overhead_triceps_extension:
+    name: DB Overhead Triceps Extension
+    sets: [2, 2]
+    target: [10, 12]
+    unit: reps
+    load: per_dumbbell
+    rir: 2
+    increments: [2.5]
+    optional: true
+    instructions: "Optional Tuesday extra; record the single dumbbell weight."
