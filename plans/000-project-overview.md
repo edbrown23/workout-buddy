@@ -11,9 +11,9 @@ Make recording a normal set a single tap. Keep the lifter in control of progress
 - [003 · Routine configuration](003-routine-configuration.md) — Load all four training days from mounted YAML.
 - [004 · Workout and set logging](004-workout-logging.md) — Resume workouts and persist each set immediately.
 - [005 · Exercise and workout completion](005-exercise-completion.md) — Capture one summary per exercise and carry forward the chosen weight.
+- [008 · Workout history](008-workout-history.md) — Browse and correct past sessions on mobile.
 - [006 · Historical import](006-historical-import.md) — Bring both Training Log and Previous Log into Postgres without altering the source.
 - [007 · Google Sheets backup](007-google-sheets-backup.md) — Mirror completed sessions and corrections into a new private workbook.
-- [008 · Workout history](008-workout-history.md) — Browse and correct past sessions on mobile.
 - [009 · Progress tracking](009-progress-tracking.md) — Review performance per exercise over time.
 - [010 · Home server deployment](010-deployment.md) — Ship a reproducible Dockerfile and home-server runbook.
 

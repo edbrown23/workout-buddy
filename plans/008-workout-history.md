@@ -1,8 +1,8 @@
 # 008 · Workout history
 
-**Status** Draft
+**Status** Approved
 
-**Dependencies** 005, 007
+**Dependencies** 005
 
 ## Objective
 
@@ -28,7 +28,7 @@ Renamed exercises retain historical labels. Editing an older decision leaves new
 
 ## Testing strategy
 
-Test same-day ordering, correction of a mixed session, navigation back to an active card and Sheets reconciliation.
+Test same-day ordering, correction of a mixed session, navigation back to an active card and pending backup revisions. Verify Sheets reconciliation in Plan 007.
 
 ## Out of scope
 

@@ -2,7 +2,7 @@
 
 **Status** Draft
 
-**Dependencies** 005
+**Dependencies** 005, 008
 
 ## Objective
 
