@@ -1,6 +1,6 @@
 # 001 · Mobile workout prototype
 
-**Status** Draft
+**Status** Complete
 
 **Dependencies** None
 
@@ -18,10 +18,10 @@ Use disposable state for sessions, ordered sets and exercise summaries. No serve
 
 ## Implementation checklist
 
-- [ ] Build the daily picker, resume flow and optional exercise picker
-- [ ] Add target-centered rep buttons, custom input, timed holds and editable working weight
-- [ ] Model top sets, corrections, skips, early finish and extra sets
-- [ ] Show single RIR, notes, manual next weight and collapsed summaries
+- [x] Build the daily picker, resume flow and optional exercise picker
+- [x] Add target-centered rep buttons, custom input, timed holds and editable working weight
+- [x] Model top sets, corrections, skips, early finish and extra sets
+- [x] Show single RIR, notes, manual next weight and collapsed summaries
 
 ## Acceptance criteria and edge cases
 
@@ -37,4 +37,8 @@ Real data, backend and functioning analytics
 
 ## Open questions
 
-Review the mobile flow with Eric before porting it.
+Eric accepted the first UI pass on December 21, 2026.
+
+## Review notes
+
+Interaction checks passed in jsdom for the unscheduled picker, mixed squat sets, correction, early completion, next-session load, open superset cards, timed holds, added lifts and saved browser state. Real phone layout and touch behavior still need review. Chrome launch failed in the development sandbox.

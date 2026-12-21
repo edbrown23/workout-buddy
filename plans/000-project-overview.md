@@ -1,6 +1,6 @@
 # Workout Buddy roadmap
 
-**Status** Draft for review
+**Status** Approved for review
 
 Make recording a normal set a single tap. Keep the lifter in control of progression. The first milestone is a disposable interactive prototype. Review it before building persistence.
 

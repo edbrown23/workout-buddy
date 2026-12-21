@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workout Buddy · Prototype</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c0fa62;--muted:#a5abb2}
+body{background:#101113;color:#f7f8fa;font:16px/1.4 system-ui;margin:0 auto;max-width:580px;padding:18px 14px 120px;font-variant-numeric:tabular-nums}
+header,.row,nav{display:flex;align-items:center;gap:7px;justify-content:space-between}
+header{font-weight:800;letter-spacing:-.6px}
+svg{vertical-align:middle;color:var(--lime)}
+small,.label{color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
+.label{display:block;text-transform:uppercase;font-size:11px;letter-spacing:1.5px;font-weight:700;margin:16px 0 7px}
+h1{font-size:32px;letter-spacing:-1.4px;margin:4px 0 12px}
+h2{margin:0 0 16px}
+button,input,textarea,select{min-height:45px;border:none;border-radius:11px;background:#303338;color:inherit;font:inherit;font-weight:600;padding:9px;cursor:pointer;min-width:0}
+input,textarea,select{width:100%;margin:5px 0 10px;background:#111315}
+input{text-align:center;font-size:20px;margin:0}
+textarea{font-weight:400}
+button:active{transform:scale(.96)}
+button:hover{filter:brightness(1.17)}
+.row>*{flex:1;min-width:0}.row input{flex:1.6}.custom{font-size:0}.custom::after{content:"Other";font-size:12px}
+.row button{padding:9px 3px}
+.lime{background:var(--lime);color:#182207}
+.ghost{color:var(--lime);background:none}
+.wide{width:100%;margin-top:10px}
+article,dialog{background:#1c1e21;border:1px solid #303338;border-radius:19px;margin:12px 0;padding:15px}
+article.open{border-color:#53653e}
+.head{background:none;display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:0}
+.head span{flex:1}
+.head small{display:block;margin-top:3px}
+.head b{background:#303338;border-radius:10px;color:#bcc1ca;padding:9px;font-size:14px}
+.open b,.accent{color:var(--lime)}
+.previous{padding:11px 12px;background:#141618;border-radius:10px;font-size:14px;margin:14px 0}
+.sets{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.sets button{flex:auto;font-size:14px;background:#2c3924;color:var(--lime)}
+.sets .top{background:#40341e;color:#ffcf74}
+progress{width:100%;height:5px;accent-color:var(--lime);display:block;margin-bottom:20px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);background:#17191bf7;border-top:1px solid #34373c;width:min(100%,580px);padding:9px 6px calc(9px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--muted);font-size:14px;flex:1}
+dialog{margin:auto;width:min(94%,450px);color:white;padding:20px}
+dialog::backdrop{background:#000a}
+p{overflow-wrap:anywhere}
+</style>
+<header><span><svg width="36" height="26" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 13H34M5 7V19M11 3V23M25 3V23M31 7V19"/></svg> Workout Buddy</span><small>Demo · This browser only</small></header>
+<main></main><nav></nav><dialog></dialog>
+<script>
+const days=['Lower body','Upper push','Squat & hinge','Upper pull & core']
+const weekdays=['Monday','Tuesday','Thursday','Friday']
+const routines=[
+ [['Back Squat · Main',3,5,205],['Bulgarian Split Squat',3,8,45,'/leg'],['Calf Raise',3,15,0,'','12–15'],['Walking Lunge',2,12,45,'/leg','',true]],
+ [['Bench Press',4,5,160],['Overhead Press',3,8,40],['Incline DB Press',3,10,95],['Lateral Raise',3,15,15,'','12–15'],['DB Overhead Triceps Extension',2,12,20,'','10–12',true]],
+ [['Back Squat · Easy','1–2',5,145],['Deadlift',4,5,260],['Romanian Deadlift','0–3',8,50,'','',true],['Side Plank','2–3',30,0,' sec/side','20–30',true]],
+ [['Barbell Row',4,6,115],['Single-Arm DB Row',3,10,45,'/side'],['DB Curl',3,12,20,'','10–12'],['Rear Delt Fly',3,15,20,'','12–15'],['Plank',3,45,0,' sec','30–45'],['Lying Leg Raise',3,12,0,'','10–12'],['Hammer Curl',2,12,20,'','10–12',true]]
+]
+const catalog=routines.flat(), main=document.querySelector('main'), modal=document.querySelector('dialog')
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const load=w=>w ? w+' lb':'BW'
+const btn=(name,action,style='')=>`<button class="${style}" onclick="${action}">${name}</button>`
+const row=items=>'<div class="row">'+items.join('')+'</div>'
+const label=text=>'<span class="label">'+text+'</span>'
+const key='buddy-demo-v1'
+let state={history:[],current:null},page=0
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state))}
+ catch{document.querySelector('header small').textContent='Memory only'}
+}
+function exercise(id,open=false){
+ const [name,n,r,w,u='',range,optional]=catalog[id]
+ const last=state.history.flatMap(h=>h.items).find(x=>x.id===id&&x.done==='Done')
+ const weight=last?.next??w
+ return {id,name,target:n+' × '+(range||r)+u+(optional?' · Optional':''),r,weight,open,sets:[],timed:u.includes('sec'),
+ previous:last?summary(last):load(id===0?200:w)+' × '+Array(parseInt(String(n).split('–').at(-1))).fill(r).join(', ')+u,
+ note:last?last.notes:id===0?'Moved well. Try 205 next time.':'',notes:''}
+}
+function start(d){
+ state.current={d,date:new Date().toLocaleDateString(),items:routines[d].map((a,i)=>exercise(catalog.indexOf(a),i===0))}
+ modal.close();navigate(0)
+}
+function navigate(p){page=p;render();scrollTo(0,0)}
+const item=i=>state.current.items[i]
+const setText=(x,s)=>(s.top?'★ ':'')+load(s.w)+' × '+s.r+(x.timed?'s':'')
+function summary(x){
+ return x.sets.map(s=>setText(x,s)).join(' · ')+(x.rir!=null?' · RIR '+x.rir+' · Next '+load(x.next):'')
+}
+function picker(){
+ return days.map((name,d)=>btn(weekdays[d]+' · '+name,'start('+d+')','wide')).join('')
+}
+function popup(html){
+ modal.innerHTML=html+btn('Cancel','modal.close()','wide ghost')
+ modal.showModal()
+}
+
+function card(x,i){
+ const heading=`<button class="head" aria-expanded="${x.open}" onclick="toggle(${i})"><b>${x.done==='Done'?'✓':String(i+1).padStart(2,'0')}</b><span>${x.name}<small>${x.done==='Skipped'?'Skipped':x.target}${!x.open&&x.sets.length?'<br>'+summary(x):''}</small></span>${x.open?'−':'+'}</button>`
+ if(!x.open)return '<article>'+heading+'</article>'
+ if(x.done)return '<article>'+heading+'<p>'+summary(x)+'</p><p>'+escapeText(x.notes)+'</p>'+btn('Reopen','reopen('+i+')','wide')+'</article>'
+ const step=x.timed?5:1
+ const reps=Array.from({length:5},(_,j)=>Math.max(1,x.r-2*step)+j*step)
+ return `<article class="open">${heading}
+ <div class="previous"><small>Last time　</small>${x.previous}<br><small>${escapeText(x.note)}</small></div>
+ ${label('Working weight · lb')}
+ ${row([btn('− 2.5', 'adjust('+i+',-2.5)'),`<input aria-label="Working weight" type="number" inputmode="decimal" min="0" step="any" value="${x.weight}" onchange="changeWeight(${i},this)">`,btn('+ 2.5','adjust('+i+',2.5)')])}
+ <div class="sets">${x.sets.map((s,j)=>btn(setText(x,s),`edit(${i},${j})`,s.top?'top':'')).join('')}</div>
+ ${label('Set '+(x.sets.length+1)+' · Tap '+(x.timed?'seconds':'reps')+' to log')}
+ ${row([...reps.map(r=>btn(r,`logSet(${i},${r})`,r===x.r?'lime':'')),btn('Other',`edit(${i})`,'custom')])}
+ ${row([btn('★ Top set',`edit(${i},-1,true)`,'ghost'),x.sets.length?btn('Finish exercise',`finish(${i})`,'wide'):btn('Skip',`complete(${i},true)`,'ghost')])}
+ </article>`
+}
+function toggle(i){item(i).open=!item(i).open;render()}
+function reopen(i){item(i).done=null;render()}
+function changeWeight(i,input){
+ if(input.value!==''&&input.validity.valid){item(i).weight=input.valueAsNumber;save()}
+ else input.value=item(i).weight
+}
+function adjust(i,n){item(i).weight=Math.max(0,item(i).weight+n);render()}
+function logSet(i,r){const x=item(i);x.sets.push({r,w:x.weight,top:false});render()}
+function edit(i,j=-1,top=false){
+ const x=item(i), s=x.sets[j]||{w:x.weight,r:x.r,top}
+ popup(`<h2>${j>=0?'Edit set':top?'Add top set':'Custom set'}</h2>
+ <form><label>Weight (lb)<input required name="weight" type="number" inputmode="decimal" min="0" step="any" value="${s.w}"></label>
+ <label>${x.timed?'Seconds':'Reps'}<input required name="count" type="number" inputmode="numeric" min="1" value="${s.r}"></label>
+ <select aria-label="Set type" name="kind"><option>Working</option><option ${s.top?'selected':''}>Top</option></select>
+ <button class="wide lime">Save set</button></form>`+(j>=0?btn('Delete set',`removeSet(${i},${j})`,'wide'):''))
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const f=e.target.elements
+  x.sets[j<0?x.sets.length:j]={w:+f.weight.value,r:+f.count.value,top:f.kind.value==='Top'}
+  modal.close();render()
+ }
+}
+function removeSet(i,j){item(i).sets.splice(j,1);modal.close();render()}
+function finish(i){
+ const x=item(i)
+ popup(`<h2>${x.name}</h2><form>
+ ${label('Fewest reps left')}
+ <select name="rir" aria-label="Reps left"><option value="">Unrecorded</option>${Array.from({length:11},(_,r)=>'<option '+(x.rir===r?'selected':'')+'>'+r+'</option>').join('')}</select>
+ <label>Next weight (lb)<input name="next" type="number" inputmode="decimal" required min="0" step="any" value="${x.next??x.weight}"></label>
+ <div class="row">${[-5,-2.5,0,2.5,5].map(n=>`<button type="button" onclick="this.form.elements.next.value=${Math.max(0,x.weight+n)}">${n>0?'+'+n:n||'Hold'}</button>`).join('')}</div>
+ <label>Notes<textarea name="notes" rows="3">${escapeText(x.notes)}</textarea></label>
+ <button class="lime wide">Finish exercise</button></form>`)
+ modal.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const f=e.target.elements
+  x.rir=f.rir.value===''?null:+f.rir.value;x.next=+f.next.value;x.notes=f.notes.value
+  modal.close();complete(i,false)
+ }
+}
+function complete(i,skip){
+ const x=item(i), list=state.current.items
+ x.done=skip?'Skipped':'Done';x.open=false
+ const next=list.slice(i+1).find(a=>!a.done)||list.find(a=>!a.done)
+ if(next)next.open=true
+ render()
+ if(next)main.querySelectorAll('article')[list.indexOf(next)].scrollIntoView({block:'start'})
+}
+function add(){
+ popup('<h2>Add exercise</h2>'+catalog.map(([name],id)=>btn(name,`appendExercise(${id})`,'wide')).join(''))
+}
+function appendExercise(id){
+ state.current.items.push(exercise(id,true));modal.close();render()
+ main.querySelector('article:last-of-type').scrollIntoView()
+}
+function end(){
+ const pending=state.current.items.filter(x=>!x.done)
+ if(pending.some(x=>x.sets.length))return popup('<h2>Finish logged exercises first</h2>'+pending.filter(x=>x.sets.length).map(x=>x.name).join(', '))
+ popup('<h2>Finish workout?</h2><p>'+pending.length+' untouched exercises will be skipped.</p>'+btn('Save workout','archive()','wide lime'))
+}
+function archive(){
+ const session=state.current
+ session.items.forEach(x=>x.done||= 'Skipped')
+ state.history.unshift(session);state.current=null;modal.close();navigate(1)
+}
+function switchDay(){
+ popup('<h2>Change workout</h2><p>Choosing another day discards this unfinished demo session.</p>'+picker())
+}
+function render(){
+ save()
+ document.querySelector('nav').innerHTML=['Workout','History','Progress'].map((name,p)=>btn(name,`navigate(${p})`,page===p?'accent':'')).join('')
+ const s=state.current
+ if(page===1)main.innerHTML='<h1>History</h1>'+(state.history.map(h=>'<article><h2>'+days[h.d]+' · '+h.date+'</h2>'+h.items.map(x=>'<p>'+x.name+'<br><small>'+(summary(x)||x.done)+'<br>'+escapeText(x.notes)+'</small></p>').join('')+'</article>').join('')||'<p>Finished demo workouts appear here.</p>')
+ else if(page===2)main.innerHTML='<h1>Progress</h1><p>Lift charts and personal records are planned for a later milestone.</p>'
+ else if(!s)main.innerHTML='<h1>Choose workout</h1>'+picker()
+ else{
+  const done=s.items.filter(x=>x.done).length
+  main.innerHTML=`<div class="row"><span class="label">${weekdays[s.d]} · ${done}/${s.items.length}</span><button class="ghost" onclick="switchDay()">Change day ⌄</button></div>
+  <h1>${days[s.d]}</h1><progress max="${s.items.length}" value="${done}"></progress>`+s.items.map(card).join('')+btn('+ Add exercise','add()','wide')+btn('Finish workout','end()','wide lime')
+ }
+}
+const today=[1,2,4,5].indexOf(new Date().getDay())
+if(!state.current&&!state.history.length&&today>=0)start(today)
+else render()
+</script></html>
