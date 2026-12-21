@@ -1,6 +1,6 @@
 # 004 · Workout and set logging
 
-**Status** Draft
+**Status** Complete
 
 **Dependencies** 002, 003
 
@@ -18,10 +18,10 @@ Store session date, routine and timestamps. Snapshot each exercise prescription 
 
 ## Implementation checklist
 
-- [ ] Create and resume sessions
-- [ ] Persist one-tap and custom counts with retry-safe request IDs
-- [ ] Add inline top sets without changing the working default
-- [ ] Support weight changes, edits, deletion and extra sets
+- [x] Create and resume sessions
+- [x] Persist one-tap and custom counts with retry-safe request IDs
+- [x] Add inline top sets without changing the working default
+- [x] Support weight changes, edits, deletion and extra sets
 
 ## Acceptance criteria and edge cases
 
@@ -38,3 +38,9 @@ Timers, offline queue and enforcing prescribed set counts
 ## Open questions
 
 None currently.
+
+## Verification — accepted December 21, 2026
+
+One unfinished workout per routine. Each exercise card has a single-use request ID rotated atomically with its write. A stale submission returns 409 and prompts a reload. Stored amounts use the snapshotted exercise unit. Zero pounds denotes bodyweight and NULL denotes unknown.
+
+Go build, vet and integration tests passed with disposable PGlite. Tested lost-response replay, invalid-write rollback, per-side seconds, corrections, mixed loads, session switching and changed YAML. A jsdom smoke test exercised HTMX against the compiled server, including preserving an open second card and showing a failed-save warning. Native PostgreSQL and physical phone testing remain unverified. Completion belongs to 005.

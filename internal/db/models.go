@@ -3,3 +3,35 @@
 //   sqlc v1.29.0
 
 package db
+
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
+type ExerciseLog struct {
+	ID           int64
+	WorkoutID    int64
+	ExerciseKey  string
+	Prescription []byte
+	WorkingLb    *float64
+	RequestID    string
+}
+
+type Workout struct {
+	ID          int64
+	RoutineDay  string
+	WorkoutDate pgtype.Date
+	StartedAt   pgtype.Timestamptz
+	TouchedAt   pgtype.Timestamptz
+	CompletedAt pgtype.Timestamptz
+}
+
+type WorkoutSet struct {
+	ID         int64
+	ExerciseID int64
+	PositionNo int32
+	IsTop      bool
+	WeightLb   *float64
+	Amount     int32
+	RecordedAt pgtype.Timestamptz
+}

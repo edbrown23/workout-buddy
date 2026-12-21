@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Create the two local databases. Schema migrations belong to the Go app.
+set -euo pipefail
+
+for tool in psql createdb; do
+  if ! command -v "$tool" >/dev/null; then
+    echo "Missing $tool. Install PostgreSQL client tools and add them to PATH." >&2
+    exit 1
+  fi
+done
+
+# Never inherit a remote target from the caller's PostgreSQL environment.
+unset PGHOSTADDR PGSERVICE
+connection=(-h localhost -p 5432 -U postgres -w)
+query() {
+  psql "${connection[@]}" -XAt -v ON_ERROR_STOP=1 -d postgres -c "$1"
+}
+
+if [[ -z ${PGPASSWORD:-} && -t 0 ]] && ! query 'SELECT 1' >/dev/null 2>&1; then
+  read -rs -p 'Local postgres password: ' PGPASSWORD
+  echo
+  export PGPASSWORD
+fi
+
+for database in workout_buddy workout_buddy_test; do
+  if ! exists=$(query "SELECT 1 FROM pg_database WHERE datname = '$database'"); then
+    echo 'Check PostgreSQL on localhost:5432 and the postgres password (PGPASSWORD or ~/.pgpass).' >&2
+    exit 1
+  fi
+  if [[ $exists == 1 ]]; then
+    echo "$database already exists."
+  else
+    createdb "${connection[@]}" --maintenance-db=postgres "$database"
+    echo "Created $database."
+  fi
+done

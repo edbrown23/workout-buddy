@@ -1,0 +1,60 @@
+{{define "picker"}}
+<form action="/workout" method="post" class="picker">
+  <input type="hidden" name="op" value="start">
+  {{range .Routine.Weekdays}}
+    <button name="day" value="{{.}}" {{if eq . $.Today}}class="primary"{{end}}>{{.}}{{if eq . $.Today}} · Today{{end}}</button>
+  {{end}}
+</form>
+{{end}}
+
+{{define "identity"}}
+<input type="hidden" name="workout" value="{{.WorkoutID}}">
+<input type="hidden" name="exercise" value="{{.ID}}">
+<input type="hidden" name="token" value="{{.RequestID}}">
+{{end}}
+
+{{define "card"}}
+<article class="lift" id="lift-{{.ID}}" hx-target="closest article" hx-swap="outerHTML" hx-sync="closest article:drop" hx-request='{"timeout":12000}'>
+  <details {{if .Open}}open{{end}}>
+    <summary>{{.Plan.Name}}{{if .Plan.Optional}} · Optional{{end}}
+      <span>{{.Plan.Prescription}}{{if .Plan.RIR}} · RIR {{.Plan.RIR}}+{{end}} · {{len .Sets}} logged</span>
+    </summary>
+    <small>{{.Plan.Instructions}}</small>
+    {{range $i,$s := .Sets}}
+    <details class="record">
+      <summary>Set {{indexNumber $i}} · {{if .IsTop}}★ Top · {{end}}{{if .WeightLb}}{{.WeightLb}} lb{{else}}Unknown{{end}} × {{.Amount}}{{if or (eq $.Plan.Unit "seconds") (eq $.Plan.Unit "seconds_per_side")}}s{{end}}</summary>
+      <form action="/workout" method="post" hx-post="/workout">
+        {{template "identity" $}}
+        <input type="hidden" name="set" value="{{.ID}}">
+        <label>Weight (lb)<input type="number" name="weight" min="0" step="any" required value="{{.WeightLb}}"></label>
+        <label>Count<input type="number" name="amount" min="1" required value="{{.Amount}}"></label>
+        <label><input type="checkbox" name="top" {{if .IsTop}}checked{{end}}> Top set</label>
+        <button name="op" value="edit">Save changes</button>
+        <button name="op" value="delete" formnovalidate>Delete</button>
+      </form>
+    </details>
+    {{end}}
+    <form action="/workout" method="post" hx-post="/workout">
+      {{template "identity" .}}
+      <label>Working lb{{if eq .Plan.Load "per_dumbbell"}} per dumbbell{{end}} · 0 for bodyweight
+        <input type="number" name="weight" min="0" step="any" required inputmode="decimal" placeholder="Enter weight" value="{{if .WorkingLb}}{{.WorkingLb}}{{end}}">
+      </label>
+      <button name="op" value="weight">Set weight</button>
+      <span class="hint">Tap {{if or (eq .Plan.Unit "seconds") (eq .Plan.Unit "seconds_per_side")}}seconds{{else}}reps{{end}} to log a working set</span>
+      <div class="quick">
+        {{range .Choices}}<button name="amount" value="{{.}}" {{if eq . (index $.Plan.Target 1)}}class="primary"{{end}}>{{.}}</button>{{end}}
+      </div>
+    </form>
+    <details><summary>Custom count or top set</summary>
+      <form action="/workout" method="post" hx-post="/workout">
+        {{template "identity" .}}
+        <label>Weight (lb)<input type="number" name="weight" min="0" step="any" required inputmode="decimal" value="{{if .WorkingLb}}{{.WorkingLb}}{{end}}"></label>
+        <label>Count<input type="number" name="amount" min="1" required inputmode="numeric"></label>
+        <button name="op" value="work">Log set</button>
+        <button name="op" value="top">★ Log top set</button>
+      </form>
+    </details>
+    <output role="status"></output>
+  </details>
+</article>
+{{end}}

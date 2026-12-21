@@ -48,3 +48,5 @@ The Go shell has empty states. The interactive prototype remains separate until 
 ## Local development adjustment requested December 21, 2026
 
 Default the host-run Go process to an existing Docker PostgreSQL instance published at localhost:5432. Assume database workout_buddy and role postgres. Keep passwords outside Git and preserve explicit DATABASE_URL overrides. Document TCP setup and verify default and override selection without writing to the local database. Integration tests must continue to require TEST_DATABASE_URL.
+
+Local setup follow-up: scripts/setup-db runs createdb only for missing local development and test databases. Verified first and repeat runs using disposable PGlite on a separate port.

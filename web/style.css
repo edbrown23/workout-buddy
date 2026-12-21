@@ -31,3 +31,25 @@ details[open] { padding-bottom: 12px }
 summary { padding: 12px 0; cursor: pointer; color: white; font-size: 16px; font-weight: 600 }
 summary::marker { color: var(--lime) }
 summary span { display: block; margin-left: 18px; font-size: 14px; color: var(--muted) }
+
+button, input, select {
+  background: #303338; color: white; min-height: 46px; border: none;
+  border-radius: 10px; padding: 9px; font: 600 16px system-ui; min-width: 0;
+}
+button { cursor: pointer }
+button.primary { background: var(--lime); color: #182207 }
+button:active { transform: scale(.96) }
+form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin: 12px 0 }
+form > * { flex: 1 1 100px }
+label { display: block; font-size: 13px }
+input[type=number] { display: block; width: 100%; margin-top: 5px; background: #101113 }
+input[type=checkbox] { vertical-align: middle; accent-color: var(--lime) }
+.picker { display: grid; grid-template-columns: 1fr 1fr }
+.lift summary { min-height: 46px }
+.lift > details { border: none; padding: 0 }
+.record summary { color: var(--lime) }
+.quick { display: flex; gap: 6px; flex-basis: 100% }
+.quick button { flex: 1 }
+output { color: #ffcf74 }
+.htmx-request { opacity: .65; pointer-events: none }
+.hint { flex-basis: 100%; font-size: 13px }

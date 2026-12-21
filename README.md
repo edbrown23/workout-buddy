@@ -2,7 +2,7 @@
 
 A single-user lifting log for a home gym. Record reps as you finish each set, review the previous session and choose your next weight yourself.
 
-**Foundation stage.** The Go server provides the shared shell. The interactive workout remains a separate prototype. Start with the [roadmap](plans/000-project-overview.md) and [working agreement](AGENTS.md).
+**Workout logging.** The Go app saves sets in PostgreSQL. The standalone prototype remains separate.
 
 The planned Go and HTMX app will run in Docker on a home server with local PostgreSQL, a mounted YAML routine and a one-way Google Sheets backup. Restrict access to the trusted home network or an authenticated reverse proxy.
 
@@ -14,20 +14,19 @@ Open prototype/index.html in a browser. The demo uses synthetic examples and sav
 
 ## Run locally
 
-Use Go 1.24+ and a running PostgreSQL server. With a local role that can create databases and authenticate over a local socket, run the following once to create the development database.
+Run Go 1.24+ on the host with PostgreSQL already running in Docker and port 5432 published locally. The default connection is `postgres://postgres@localhost:5432/workout_buddy`. The database must exist and the role needs permission to create tables.
 
-```sh
-createdb workout_buddy
-```
+Install the PostgreSQL client tools (`psql` and `createdb`). Use an existing `~/.pgpass` entry or set the password once in your current zsh session so setup and the app both inherit it.
 
-Start the server from the repository root.
-
-```sh
-export DATABASE_URL='dbname=workout_buddy host=/tmp'
+```zsh
+read -rs "PGPASSWORD?Postgres password: " && export PGPASSWORD
+./scripts/setup-db
 go run .
 ```
 
-Adjust the socket directory for your PostgreSQL installation or supply a PostgreSQL URL through the environment. The role must be able to create tables. Startup checks connectivity and runs embedded Goose migrations. The baseline establishes version history only.
+The setup script uses the local postgres role to create missing workout_buddy and workout_buddy_test databases. It requires permission to create databases and leaves existing ones intact. It ignores DATABASE_URL. If prompted by the script itself, the password lasts only for that invocation.
+
+The server applies embedded migrations on startup. Set `DATABASE_URL` to override the entire connection string, or unset it to return to the local default.
 
 Open http://127.0.0.1:8080/ or set HTTP_ADDR to another trusted address. GET /healthz returns 200 when the database responds and 503 when unavailable. There is no authentication. The binary embeds the templates, CSS and HTMX 2.0.8. No frontend build is required.
 
@@ -36,8 +35,8 @@ Open http://127.0.0.1:8080/ or set HTTP_ADDR to another trusted address. GET /he
 ```sh
 go test ./...
 go vet ./...
-createdb workout_buddy_test
-TEST_DATABASE_URL='dbname=workout_buddy_test host=/tmp' go test -count=1 -v ./...
+./scripts/setup-db
+TEST_DATABASE_URL='postgres://postgres@localhost:5432/workout_buddy_test' go test -count=1 -v ./...
 ```
 
 Use a dedicated disposable database for the integration test. It applies migrations twice and checks the baseline and health response. Without TEST_DATABASE_URL this test skips.
@@ -54,3 +53,13 @@ The server reads routine.yaml from the working directory at startup. Set ROUTINE
 - Omit rir when there is no target. Keep personal weights and notes out of the configuration.
 
 The server validates configuration before connecting to PostgreSQL.
+
+## Log a workout
+
+Choose a weekday to start. The server uses its local timezone for the date and suggested routine. Set TZ=America/New_York in the server environment for Eastern time. The most recently used unfinished session opens on return. Switch routine keeps separate sessions. Until Plan 005 adds completion, selecting the same day resumes its existing session.
+
+Enter pounds (zero means bodyweight), then tap the completed reps or seconds. Set weight saves the default without recording a set. Custom count or top set supports other amounts and separate top weights. Tap an existing set to edit or delete it. Add exercise offers configured lifts that are absent from the session.
+
+A save refreshes only its exercise. If the response is lost, reload to check the saved sets. A stale card cannot submit a second write with the same token. Started exercises keep their original configuration after YAML edits.
+
+The integration tests write sample sessions to TEST_DATABASE_URL. Use a disposable database only.

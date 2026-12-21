@@ -23,6 +23,13 @@ import (
 //go:embed web migrations/*.sql
 var assets embed.FS
 
+func databaseURL() string {
+	if override := os.Getenv("DATABASE_URL"); override != "" {
+		return override
+	}
+	return "postgres://postgres@localhost:5432/workout_buddy"
+}
+
 func connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	if url == "" {
 		return nil, errors.New("set DATABASE_URL to a PostgreSQL connection string")
@@ -33,7 +40,7 @@ func connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	}
 	if err = pool.Ping(ctx); err != nil {
 		pool.Close()
-		return nil, errors.New("cannot connect to PostgreSQL: check server availability and DATABASE_URL credentials")
+		return nil, errors.New("cannot connect to PostgreSQL: check the database, PGPASSWORD or .pgpass, and DATABASE_URL override")
 	}
 	return pool, nil
 }
@@ -53,10 +60,10 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return err
 }
 
-func routes(cfg routine.Config, check func(context.Context) (int32, error)) http.Handler {
+func routes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Context) (int32, error)) http.Handler {
 	mux := http.NewServeMux()
-	views := template.Must(template.ParseFS(assets, "web/index.html"))
-	for _, path := range []string{"/web/style.css", "/web/htmx.min.js"} {
+	views := template.Must(template.New("index.html").Funcs(template.FuncMap{"indexNumber": func(i int) int { return i + 1 }}).ParseFS(assets, "web/*.html"))
+	for _, path := range []string{"/web/workout.js", "/web/style.css", "/web/htmx.min.js"} {
 		mux.Handle("GET "+path, http.FileServerFS(assets))
 	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -69,6 +76,7 @@ func routes(cfg routine.Config, check func(context.Context) (int32, error)) http
 		}
 		w.Write([]byte("ok\n"))
 	})
+	mux.HandleFunc("POST /workout", workoutHandler(pool, cfg, views))
 	pages := map[string]string{"/": "Workout", "/history": "History", "/progress": "Progress"}
 	for path, title := range pages {
 		pattern := path
@@ -82,10 +90,17 @@ func routes(cfg routine.Config, check func(context.Context) (int32, error)) http
 			}
 			w.Header().Set("Vary", "HX-Request, HX-History-Restore-Request")
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			if err := views.ExecuteTemplate(w, name, struct {
-				Title   string
-				Routine routine.Config
-			}{title, cfg}); err != nil {
+			w.Header().Set("Cache-Control", "no-store")
+			data := screen{Title: title, Routine: cfg, Today: time.Now().Weekday().String()}
+			if title == "Workout" && pool != nil {
+				ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+				defer cancel()
+				if err := data.load(ctx, pool); err != nil {
+					http.Error(w, "Workout unavailable. Reload to retry.", 503)
+					return
+				}
+			}
+			if err := views.ExecuteTemplate(w, name, data); err != nil {
 				log.Print("could not render page")
 			}
 		})
@@ -104,7 +119,7 @@ func run() error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	pool, err := connect(ctx, os.Getenv("DATABASE_URL"))
+	pool, err := connect(ctx, databaseURL())
 	if err != nil {
 		return err
 	}
@@ -116,7 +131,7 @@ func run() error {
 	if addr == "" {
 		addr = "127.0.0.1:8080"
 	}
-	server := http.Server{Addr: addr, Handler: routes(cfg, db.New(pool).CheckDatabase), ReadHeaderTimeout: 5 * time.Second}
+	server := http.Server{Addr: addr, Handler: routes(pool, cfg, db.New(pool).CheckDatabase), ReadHeaderTimeout: 5 * time.Second}
 	log.Printf("Listening on %s", addr)
 	return server.ListenAndServe()
 }

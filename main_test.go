@@ -15,7 +15,7 @@ import (
 )
 
 func TestPages(t *testing.T) {
-	handler := routes(routine.Config{}, nil)
+	handler := routes(nil, routine.Config{}, nil)
 	for _, path := range []string{"/", "/history", "/progress"} {
 		for _, mode := range []string{"full", "fragment", "restore"} {
 			r := httptest.NewRequest("GET", path, nil)
@@ -56,7 +56,7 @@ func TestDatabaseFailures(t *testing.T) {
 		}
 	}
 	w := httptest.NewRecorder()
-	routes(routine.Config{}, func(context.Context) (int32, error) { return 0, errors.New("secret") }).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
+	routes(nil, routine.Config{}, func(context.Context) (int32, error) { return 0, errors.New("secret") }).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
 	if w.Code != http.StatusServiceUnavailable || strings.Contains(w.Body.String(), "secret") {
 		t.Fatal("incorrect failure response")
 	}
@@ -84,7 +84,7 @@ func TestPostgres(t *testing.T) {
 		}
 	}
 	w := httptest.NewRecorder()
-	routes(routine.Config{}, db.New(pool).CheckDatabase).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
+	routes(nil, routine.Config{}, db.New(pool).CheckDatabase).ServeHTTP(w, httptest.NewRequest("GET", "/healthz", nil))
 	if w.Code != 200 {
 		t.Fatal(w.Body.String())
 	}
@@ -96,9 +96,21 @@ func TestSchedule(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := httptest.NewRecorder()
-	routes(cfg, nil).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	routes(nil, cfg, nil).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
 	html := w.Body.String()
 	if strings.Count(html, "<details>") != 20 || !strings.Contains(html, "RIR 4+") || !strings.Contains(html, "seconds/side") {
 		t.Fatal(html)
+	}
+}
+
+func TestDatabaseURL(t *testing.T) {
+	t.Setenv("DATABASE_URL", "")
+	if got := databaseURL(); got != "postgres://postgres@localhost:5432/workout_buddy" {
+		t.Fatal("unexpected local database default")
+	}
+	const override = "host=other port=5544 dbname=alternate"
+	t.Setenv("DATABASE_URL", override)
+	if databaseURL() != override {
+		t.Fatal("DATABASE_URL override ignored")
 	}
 }

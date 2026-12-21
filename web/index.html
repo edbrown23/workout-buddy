@@ -6,8 +6,9 @@
 <title>Workout Buddy</title>
 <link rel="stylesheet" href="/web/style.css">
 <script defer src="/web/htmx.min.js"></script>
+<script defer src="/web/workout.js"></script>
 </head>
-<body>
+<body hx-history="false">
 <header><span><svg width="36" height="26" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 13H34M5 7V19M11 3V23M25 3V23M31 7V19"/></svg> Workout Buddy</span><small>Workout log</small></header>
 {{template "screen" .}}
 </body>
@@ -17,6 +18,19 @@
   <main>
     <h1>{{.Title}}</h1>
     {{if eq .Title "Workout"}}
+      {{if .Session.ID}}
+        <h2>{{.Session.RoutineDay}} · {{.Session.WorkoutDate.Time.Format "Jan 2"}}</h2>
+        <details><summary>Switch routine</summary>{{template "picker" .}}</details>
+        {{range .Cards}}{{template "card" .}}{{end}}
+        {{if .Available}}
+        <form action="/workout" method="post" class="add">
+          <input type="hidden" name="workout" value="{{.Session.ID}}">
+          <select name="key" aria-label="Exercise">{{range $key,$plan := .Available}}<option value="{{$key}}">{{$plan.Name}}</option>{{end}}</select>
+          <button name="op" value="add">Add exercise</button>
+        </form>
+        {{end}}
+      {{else}}
+      {{template "picker" .}}
       {{range $day := .Routine.Weekdays}}
       <article>
         <h2>{{$day}}</h2>
@@ -32,6 +46,7 @@
         {{end}}
         {{end}}
       </article>
+      {{end}}
       {{end}}
       {{else if eq .Title "History"}}<article><h2>No workouts yet</h2>Completed sessions will appear here.</article>
       {{else}}<article><h2>No lift history yet</h2>Track changes in your weights and reps here.</article>{{end}}
