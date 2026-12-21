@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workout Buddy</title>
+<link rel="stylesheet" href="/web/style.css">
+<script defer src="/web/htmx.min.js"></script>
+</head>
+<body>
+<header><span><svg width="36" height="26" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 13H34M5 7V19M11 3V23M25 3V23M31 7V19"/></svg> Workout Buddy</span><small>Workout log</small></header>
+{{template "screen" .}}
+</body>
+</html>
+{{define "screen"}}
+<div id="screen">
+  <main>
+    <h1>{{.}}</h1>
+    <article>
+      {{if eq . "Workout"}}<h2>No routine loaded</h2>Workout days will appear here once your routine is configured.
+      {{else if eq . "History"}}<h2>No workouts yet</h2>Completed sessions will appear here.
+      {{else}}<h2>No lift history yet</h2>Track changes in your weights and reps here.{{end}}
+    </article>
+  </main>
+  <nav aria-label="Main" hx-boost="true" hx-target="#screen" hx-swap="outerHTML" hx-push-url="true">
+    <a href="/" {{if eq . "Workout"}}aria-current="page"{{end}}>Workout</a>
+    <a href="/history" {{if eq . "History"}}aria-current="page"{{end}}>History</a>
+    <a href="/progress" {{if eq . "Progress"}}aria-current="page"{{end}}>Progress</a>
+  </nav>
+</div>
+{{end}}

@@ -1,6 +1,6 @@
 # 002 · Application foundation
 
-**Status** Draft
+**Status** Complete
 
 **Dependencies** 001
 
@@ -18,10 +18,10 @@ Version PostgreSQL migrations. Use transactions for related writes and stable re
 
 ## Implementation checklist
 
-- [ ] Configure environment loading and database connection
-- [ ] Set up migrations and query generation
-- [ ] Render the shared mobile shell and health endpoint
-- [ ] Document local development and test commands
+- [x] Configure environment loading and database connection
+- [x] Set up migrations and query generation
+- [x] Render the shared mobile shell and health endpoint
+- [x] Document local development and test commands
 
 ## Acceptance criteria and edge cases
 
@@ -38,3 +38,9 @@ User accounts, offline operation and deployment
 ## Open questions
 
 None currently.
+
+## Verification — accepted December 21, 2026
+
+Go build, vet, sqlc generation and tests passed. A disposable PGlite instance served the PostgreSQL protocol for the double migration test and HTTP smoke test against the compiled binary. Native PostgreSQL initialization was blocked by sandbox shared-memory permissions. Repeat with TEST_DATABASE_URL against standard PostgreSQL before deployment.
+
+The Go shell has empty states. The interactive prototype remains separate until the logging features are implemented.
