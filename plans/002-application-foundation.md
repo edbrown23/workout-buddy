@@ -44,3 +44,7 @@ None currently.
 Go build, vet, sqlc generation and tests passed. A disposable PGlite instance served the PostgreSQL protocol for the double migration test and HTTP smoke test against the compiled binary. Native PostgreSQL initialization was blocked by sandbox shared-memory permissions. Repeat with TEST_DATABASE_URL against standard PostgreSQL before deployment.
 
 The Go shell has empty states. The interactive prototype remains separate until the logging features are implemented.
+
+## Local development adjustment requested December 21, 2026
+
+Default the host-run Go process to an existing Docker PostgreSQL instance published at localhost:5432. Assume database workout_buddy and role postgres. Keep passwords outside Git and preserve explicit DATABASE_URL overrides. Document TCP setup and verify default and override selection without writing to the local database. Integration tests must continue to require TEST_DATABASE_URL.
