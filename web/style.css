@@ -63,3 +63,12 @@ aside strong, summary .done { color: var(--lime) }
 textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; background: #101113; color: white; font: 16px system-ui; border-radius: 10px }
 .pending { white-space: pre-line }
 button:disabled { opacity: .45; cursor: default }
+
+.session > details { border: 0; padding: 0 }
+.session > details > summary { padding: 6px 0 }
+.historical { border-top: 1px solid #383b40; margin-top: 10px; padding-top: 12px }
+.historical h3 { color: white; margin: 0 0 5px; font-size: 16px }
+.historical > div { color: var(--lime); margin: 5px 0 }
+.historical details summary { font-size: 14px }
+.paging { display: flex; justify-content: space-between }
+.paging a { color: var(--lime); padding: 15px 0 }

@@ -28,6 +28,7 @@ type Workout struct {
 	StartedAt   pgtype.Timestamptz
 	TouchedAt   pgtype.Timestamptz
 	CompletedAt pgtype.Timestamptz
+	Revision    int64
 }
 
 type WorkoutSet struct {

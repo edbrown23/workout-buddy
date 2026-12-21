@@ -1,10 +1,12 @@
 // Only the submitted card is swapped. Keep the other lifts open for supersets.
 document.addEventListener("htmx:beforeRequest", event => {
-  const card = event.target.closest(".lift, .end");
+  if (event.detail.requestConfig.verb !== "post") return;
+  const card = event.target.closest(".lift, .end, .historical");
   if (card) card.querySelector("output").textContent = "Saving…";
 });
 document.addEventListener("htmx:afterRequest", event => {
-  const card = event.target.closest(".lift, .end");
+  if (event.detail.requestConfig.verb !== "post") return;
+  const card = event.target.closest(".lift, .end, .historical");
   if (!card || event.detail.successful) return;
   const status = event.detail.xhr.status;
   card.querySelector("output").textContent = status === 422
@@ -38,6 +40,7 @@ function refreshReview() {
 }
 document.addEventListener("DOMContentLoaded", refreshReview);
 document.addEventListener("htmx:afterSwap", event => {
+  if (event.detail.elt.closest(".results")) return;
   refreshReview();
   const card = event.detail.elt;
   if (!card.matches('.lift[data-state="done"], .lift[data-state="skipped"]')) return;
@@ -47,4 +50,10 @@ document.addEventListener("htmx:afterSwap", event => {
   const details = next?.querySelector("details") || document.querySelector(".end");
   details.open = true;
   details.scrollIntoView({block: "nearest"});
+});
+
+document.addEventListener("htmx:afterRequest", event => {
+  if (!event.detail.successful && event.target.matches(".past")) {
+    event.target.querySelector(".results").textContent = "Could not load history. Reload to retry.";
+  }
 });

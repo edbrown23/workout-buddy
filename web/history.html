@@ -1,0 +1,64 @@
+{{define "history"}}
+{{range .Sessions}}
+<article class="session">
+  <details class="past" hx-get="/history/session/{{.ID}}" hx-trigger="toggle once" hx-target="find .results" hx-swap="innerHTML">
+    <summary>{{.WorkoutDate.Time.Format "Jan 2, 2006"}} · {{.RoutineDay}}
+      <span>{{.Lifts}} exercises · {{.Sets}} sets · Finished {{.CompletedAt.Time.Local.Format "Jan 2, 3:04 PM"}}</span>
+    </summary>
+    <div class="results">Loading…</div>
+  </details>
+</article>
+{{else}}
+<article><h2>No workouts yet</h2>Completed sessions will appear here.</article>
+{{end}}
+<div class="paging" hx-boost="true" hx-target="#screen" hx-swap="outerHTML">
+  {{if .Newer}}<a href="/history?page={{.Newer}}">← Newer</a>{{end}}
+  {{if .Older}}<a href="/history?page={{.Older}}">Older →</a>{{end}}
+</div>
+{{end}}
+
+{{define "session"}}
+  {{range .}}{{template "historicalCard" .}}{{end}}
+{{end}}
+
+{{define "recent"}}
+  {{range .}}
+    <aside><strong>{{.Date}} · {{.Card.Plan.Name}}</strong>
+    {{template "performance" .Card}}</aside>
+  {{else}}No completed sessions for this lift yet.{{end}}
+{{end}}
+
+{{define "historicalCard"}}
+<section class="historical" hx-target="closest section" hx-swap="outerHTML" hx-sync="closest section:drop">
+  <h3>{{.Plan.Name}}</h3>
+  {{if eq .State "skipped"}}Skipped
+  {{else}}
+    <small>Target {{.Plan.Prescription}}{{if eq .Plan.Load "per_dumbbell"}} · per dumbbell{{end}}</small>
+    {{template "performance" .}}
+    {{if not .Rir}}<small>RIR unknown · </small>{{end}}
+    <small>Next {{if .NextLb}}{{.NextLb}} lb{{else}}unknown{{end}}</small>
+    <details>
+      <summary>Edit sets or notes</summary>
+      {{range $i,$set := .Sets}}
+      <details>
+        <summary>Set {{indexNumber $i}} · {{if .IsTop}}★ {{end}}{{if .WeightLb}}{{.WeightLb}} lb{{else}}Unknown{{end}} × {{.Amount}}</summary>
+        <form hx-post="/history/edit" method="post" action="/history/edit">
+          {{template "identity" $}}
+          <input type="hidden" name="set" value="{{.ID}}">
+          {{template "setFields" .}}
+          <button class="primary" name="op" value="edit">Save set</button>
+        </form>
+      </details>
+      {{end}}
+      <form hx-post="/history/edit" method="post" action="/history/edit">
+        {{template "identity" .}}
+        <label>RIR<input type="number" min="0" name="rir" inputmode="numeric" value="{{if .Rir}}{{.Rir}}{{end}}"></label>
+        <label>Next weight (lb)<input type="number" min="0" step="any" name="next" inputmode="decimal" {{if .NextLb}}required value="{{.NextLb}}"{{end}}></label>
+        <label class="notes">Notes<textarea name="notes" rows="3">{{.Notes}}</textarea></label>
+        <button name="op" value="summary" class="primary">Save summary</button>
+      </form>
+    </details>
+    <output role="status"></output>
+  {{end}}
+</section>
+{{end}}

@@ -58,7 +58,7 @@
       </article>
       {{end}}
       {{end}}
-      {{else if eq .Title "History"}}<article><h2>No workouts yet</h2>Completed sessions will appear here.</article>
+      {{else if eq .Title "History"}}{{template "history" .History}}
       {{else}}<article><h2>No lift history yet</h2>Track changes in your weights and reps here.</article>{{end}}
   </main>
   <nav aria-label="Main" hx-boost="true" hx-target="#screen" hx-swap="outerHTML" hx-push-url="true">

@@ -71,7 +71,7 @@ func (q *Queries) ClaimCard(ctx context.Context, arg ClaimCardParams) (ExerciseL
 }
 
 const currentWorkout = `-- name: CurrentWorkout :one
-SELECT id, routine_day, workout_date, started_at, touched_at, completed_at FROM workouts WHERE completed_at IS NULL ORDER BY touched_at DESC, id DESC LIMIT 1
+SELECT id, routine_day, workout_date, started_at, touched_at, completed_at, revision FROM workouts WHERE completed_at IS NULL ORDER BY touched_at DESC, id DESC LIMIT 1
 `
 
 func (q *Queries) CurrentWorkout(ctx context.Context) (Workout, error) {
@@ -84,6 +84,7 @@ func (q *Queries) CurrentWorkout(ctx context.Context) (Workout, error) {
 		&i.StartedAt,
 		&i.TouchedAt,
 		&i.CompletedAt,
+		&i.Revision,
 	)
 	return i, err
 }

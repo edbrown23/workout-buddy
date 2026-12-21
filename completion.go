@@ -34,21 +34,10 @@ func updateExercise(ctx context.Context, q *db.Queries, e *db.ExerciseLog, f url
 			if len(sets) == 0 {
 				return invalid
 			}
-			summary.State = "done"
-			summary.Notes = f.Get("notes")
-			if raw := f.Get("rir"); raw != "" {
-				n, err := strconv.ParseInt(raw, 10, 32)
-				if err != nil || n < 0 {
-					return invalid
-				}
-				rir := int32(n)
-				summary.Rir = &rir
-			}
-			weight, err := strconv.ParseFloat(f.Get("next"), 64)
-			if err != nil || weight < 0 || math.IsNaN(weight) || math.IsInf(weight, 0) {
+			summary, err = summaryFields(e.ID, f)
+			if err != nil || summary.NextLb == nil {
 				return invalid
 			}
-			summary.NextLb = &weight
 		}
 	} else {
 		return changeSet(ctx, q, e, f)
@@ -82,4 +71,27 @@ func finishWorkout(ctx context.Context, q *db.Queries, id int64, skip bool) erro
 		return err
 	}
 	return q.FinishWorkout(ctx, id)
+}
+
+func summaryFields(id int64, f url.Values) (db.SaveSummaryParams, error) {
+	summary := db.SaveSummaryParams{ID: id}
+	summary.State = "done"
+	summary.Notes = f.Get("notes")
+	if raw := f.Get("rir"); raw != "" {
+		n, err := strconv.ParseInt(raw, 10, 32)
+		if err != nil || n < 0 {
+			return summary, invalid
+		}
+		rir := int32(n)
+		summary.Rir = &rir
+	}
+	if f.Get("next") == "" {
+		return summary, nil
+	}
+	weight, err := strconv.ParseFloat(f.Get("next"), 64)
+	if err != nil || weight < 0 || math.IsNaN(weight) || math.IsInf(weight, 0) {
+		return summary, invalid
+	}
+	summary.NextLb = &weight
+	return summary, nil
 }

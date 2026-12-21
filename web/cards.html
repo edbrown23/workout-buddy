@@ -27,6 +27,10 @@
       </form>
     {{else}}
     {{with .Previous}}<aside><strong>Last time</strong>{{template "performance" .}}</aside>{{end}}
+    <details class="past" hx-get="/history/lift/{{.ExerciseKey}}" hx-trigger="toggle once" hx-target="find .results" hx-swap="innerHTML">
+      <summary>Recent sessions</summary>
+      <div class="results">Loading…</div>
+    </details>
     <small>{{.Plan.Instructions}}</small>
     {{range $i,$s := .Sets}}
     <details class="record">
@@ -34,9 +38,7 @@
       <form action="/workout" method="post" hx-post="/workout">
         {{template "identity" $}}
         <input type="hidden" name="set" value="{{.ID}}">
-        <label>Weight (lb)<input type="number" name="weight" min="0" step="any" required value="{{.WeightLb}}"></label>
-        <label>Count<input type="number" name="amount" min="1" required value="{{.Amount}}"></label>
-        <label><input type="checkbox" name="top" {{if .IsTop}}checked{{end}}> Top set</label>
+        {{template "setFields" .}}
         <button name="op" value="edit">Save changes</button>
         <button name="op" value="delete" formnovalidate>Delete</button>
       </form>
@@ -101,4 +103,10 @@
   {{if .Rir}} · RIR {{.Rir}}{{end}}
 </div>
 {{if .Notes}}<p class="memo">{{.Notes}}</p>{{end}}
+{{end}}
+
+{{define "setFields"}}
+        <label>Weight (lb)<input type="number" name="weight" min="0" step="any" required value="{{.WeightLb}}"></label>
+        <label>Count<input type="number" name="amount" min="1" required value="{{.Amount}}"></label>
+        <label><input type="checkbox" name="top" {{if .IsTop}}checked{{end}}> Top set</label>
 {{end}}

@@ -21,6 +21,7 @@ import (
 )
 
 type screen struct {
+	History   historyPage
 	Title     string
 	Routine   routine.Config
 	Today     string
@@ -45,13 +46,18 @@ func (c card) Choices() []int {
 	return []int{first, first + step, first + 2*step, first + 3*step, first + 4*step}
 }
 
-func readCard(ctx context.Context, q *db.Queries, e db.ExerciseLog) (card, error) {
+func storedCard(ctx context.Context, q *db.Queries, e db.ExerciseLog) (card, error) {
 	c := card{ExerciseLog: e, Open: e.State == "active"}
 	if err := json.Unmarshal(e.Prescription, &c.Plan); err != nil {
 		return c, err
 	}
 	sets, err := q.ListSets(ctx, e.ID)
 	c.Sets = sets
+	return c, err
+}
+
+func readCard(ctx context.Context, q *db.Queries, e db.ExerciseLog) (card, error) {
+	c, err := storedCard(ctx, q, e)
 	if err != nil {
 		return c, err
 	}

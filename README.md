@@ -72,3 +72,11 @@ After at least one set, expand **Finish exercise**. Enter optional RIR and notes
 **Save & finish exercise** saves the summary and opens the next active card. Reopen a finished or skipped exercise to change it before saving the workout.
 
 **Finish workout** lists any logged lifts that still need review and lets you explicitly skip untouched exercises. After saving, starting a new workout loads the latest completed decision for each exercise. Skips preserve the previous decision.
+
+## Review workout history
+
+History lists completed sessions by workout date, newest first, with ten sessions per page. Expand one to see the original exercise labels, prescriptions, actual sets, top sets, RIR, notes, next weights and skipped lifts. Unfinished sessions remain on Workout.
+
+Choose **Edit sets or notes** and save a set or the exercise summary separately. Save one change before starting another. Corrections refresh the displayed exercise and advance the session revision for future backups. The most recent completed decision for each lift supplies the default for new sessions. An already-started session retains its working weight.
+
+Open **Recent sessions** in an active exercise to review the last five completed performances without navigating away.

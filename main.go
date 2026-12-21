@@ -76,6 +76,7 @@ func routes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Context) 
 		}
 		w.Write([]byte("ok\n"))
 	})
+	historyRoutes(mux, pool, views)
 	mux.HandleFunc("POST /workout", workoutHandler(pool, cfg, views))
 	pages := map[string]string{"/": "Workout", "/history": "History", "/progress": "Progress"}
 	for path, title := range pages {
@@ -92,6 +93,12 @@ func routes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Context) 
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "no-store")
 			data := screen{Title: title, Routine: cfg, Today: time.Now().Weekday().String()}
+			if title == "History" && pool != nil {
+				if err := data.History.load(r, pool); err != nil {
+					historyError(w, err)
+					return
+				}
+			}
 			if title == "Workout" && pool != nil {
 				ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 				defer cancel()
