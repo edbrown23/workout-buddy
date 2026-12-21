@@ -76,3 +76,20 @@ button:disabled { opacity: .45; cursor: default }
 header { flex-wrap: wrap; gap: 6px 14px }
 .sheet-link { color: var(--lime); font-size: 14px; padding: 12px 0; letter-spacing: normal }
 .sync-status { flex-basis: 100%; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere }
+
+.choose-lift select { flex: 1 1 100%; font-weight: 600 }
+.trend svg { width: 100%; margin-top: 8px }
+.trend text { fill: #c2c7ce; font-size: 11px }
+.metric, .legend { display: flex; gap: 12px; align-items: center; justify-content: center }
+.metric { background: #101113; border-radius: 12px; padding: 3px; margin-top: 8px }
+.metric a { flex: 1; text-align: center; padding: 11px 0; font-size: 14px; color: var(--muted); text-decoration: none; font-weight: 650 }
+.metric a[aria-current] { background: #303338; color: white; border-radius: 9px }
+.legend { font-size: 13px; color: var(--lime) }
+.legend span + span, .lift-history strong { color: #ffc574 }
+.lift-history table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left }
+.lift-history caption { color: white; font-size: 18px; text-align: left; font-weight: 700; margin-bottom: 12px }
+.lift-history td, .lift-history th { vertical-align: top; padding: 9px 2px }
+.lift-history tbody { border-top: 1px solid #383b40; color: white }
+.lift-history details { border: none }
+.lift-history summary { color: var(--muted); font-size: 14px }
+.lift-history .memo { max-width: min(75vw,450px) }

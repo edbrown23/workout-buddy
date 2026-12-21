@@ -1,0 +1,52 @@
+{{define "progress"}}
+{{if .Options}}
+<form class="choose-lift" method="get" action="/progress" hx-get="/progress" hx-target="#screen" hx-swap="outerHTML" hx-trigger="change, submit" hx-push-url="true">
+  <select name="lift" aria-label="Exercise">
+    {{range .Options}}<option value="{{.Key}}" {{if eq .Key $.Selected.Key}}selected{{end}}>{{.Name}}</option>{{end}}
+  </select>
+  <noscript><button>View</button></noscript>
+</form>
+<article class="trend">
+  <header><h2>Session bests</h2><small>{{.Trend.Unit}}</small></header>
+  {{if .CanToggle}}
+  <div class="metric" hx-boost="true" hx-target="#screen" hx-swap="outerHTML">
+    <a href="/progress?lift={{.Selected.Key}}" {{if eq .Trend.Unit "lb"}}aria-current="true"{{end}}>Weight</a>
+    <a href="/progress?lift={{.Selected.Key}}&amp;view=reps" {{if eq .Trend.Unit "reps"}}aria-current="true"{{end}}>Reps</a>
+  </div>
+  {{end}}
+  {{with .Trend}}
+  {{if .Points}}
+  <svg viewBox="0 0 320 174" role="img" aria-label="Best {{.Unit}} per session, oldest to newest. Exact sets in the table below.">
+    {{range .Guides}}<line x1="38" x2="310" y1="{{.Y}}" y2="{{.Y}}" stroke="#393d41"/><text x="32" y="{{.Y}}" dy="4" text-anchor="end">{{.Label}}</text>{{end}}
+    {{range .Lines}}<polyline points="{{.}}" stroke="currentColor" stroke-width="2"/>{{end}}
+    {{range .Points}}
+    {{if .Top}}<rect x="-5" y="-5" width="10" height="10" transform="translate({{.X}} {{.Y}}) rotate(45)" fill="none" stroke="#ffc574" stroke-width="2"><title>Top · {{.Label}}</title></rect>
+    {{else}}<circle cx="{{.X}}" cy="{{.Y}}" r="3.5" fill="currentColor"><title>Working · {{.Label}}</title></circle>{{end}}
+    {{end}}
+    <text x="38" y="166">{{.First}}</text><text x="310" y="166" text-anchor="end">{{.Last}}</text>
+  </svg>
+  <div class="legend"><span>● Working</span><span>◇ Top set</span></div>
+  {{else}}No recorded sets for this lift yet.{{end}}
+  {{end}}
+</article>
+<article class="lift-history">
+  <table>
+    <caption>Session history · {{len .Sessions}}</caption>
+    <thead><tr><th scope="col">Date</th><th scope="col">Sets in order</th><th scope="col">RIR</th></tr></thead>
+    {{range .Sessions}}
+    <tbody>
+    <tr>
+      <th scope="row">{{.Date.Format "Jan 2"}}<br><small>{{.Date.Format "2006"}}</small></th>
+      <td>{{range .Sets}}<div>{{if .Top}}<strong>Top</strong> {{end}}{{.Label}}</div>{{else}}No completed sets{{end}}<small>{{.Unit}}</small></td>
+      <td>{{if .RIR}}{{.RIR}}{{else}}—{{end}}</td>
+    </tr>
+    {{if .Notes}}<tr><td colspan="3"><details><summary>Notes</summary><p class="memo">{{.Notes}}</p></details></td></tr>{{end}}
+    </tbody>
+    {{end}}
+  </table>
+  <small>BW = bodyweight · ? = unknown load · — = no RIR</small>
+</article>
+{{else}}
+<article><h2>No lift history yet</h2>Finish a workout to see your progress here.</article>
+{{end}}
+{{end}}

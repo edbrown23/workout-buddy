@@ -125,3 +125,9 @@ The worker checks completed session revisions every 30 seconds. When changes are
 Training Log contains one row per exercise including skips, with separate working and top set summaries. Sets keeps each recorded set in order. Zero pounds means bodyweight, a blank set load or ? in a summary means unknown. IDs are text. Notes are literal text.
 
 Failures retry in the background with delays up to five minutes. Check connectivity and authorization if failures persist. Use one worker per destination. This is a full mirror of completed workout data. Keep independent PostgreSQL backups for database recovery.
+
+## Progress
+
+Choose an exercise from completed workouts. Each chart position represents a session, oldest to newest. Circles show the best working set for the selected metric. Diamonds show top sets separately. The weight view excludes unknown loads. Switching to reps compares counts even when weights are missing. Timed holds use seconds.
+
+The table lists every set from newest session to oldest, including RIR and expandable notes. Corrections made in History appear when you revisit Progress.

@@ -103,6 +103,14 @@ func appRoutes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Contex
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "no-store")
 			data := screen{Title: title, Routine: cfg, Today: time.Now().Weekday().String()}
+			if title == "Progress" && pool != nil {
+				ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+				defer cancel()
+				if err := data.Progress.load(ctx, db.New(pool), r.URL.Query().Get("lift"), r.URL.Query().Get("view")); err != nil {
+					http.Error(w, "Progress unavailable. Reload to retry.", 503)
+					return
+				}
+			}
 			if title == "History" && pool != nil {
 				if err := data.History.load(r, pool); err != nil {
 					historyError(w, err)

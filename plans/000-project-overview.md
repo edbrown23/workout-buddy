@@ -17,6 +17,10 @@ Make recording a normal set a single tap. Keep the lifter in control of progress
 - [009 · Progress tracking](009-progress-tracking.md) — Review performance per exercise over time.
 - [010 · Home server deployment](010-deployment.md) — Ship a reproducible Dockerfile and home-server runbook.
 
+## Deferred features
+
+**Personal records (PRs) — deferred December 21, 2026.** Plan 009 charts the best working and top sets within each session. All-time PR tracking is a future feature and does not block deployment. Decide how to score records when that feature is planned.
+
 ## Shared constraints
 
 - Keep prescriptions separate from actual performance. Each set owns its load. A top set can replace a working set or be extra. Finishing is explicit.

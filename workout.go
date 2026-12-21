@@ -21,6 +21,7 @@ import (
 )
 
 type screen struct {
+	Progress  progressPage
 	History   historyPage
 	Title     string
 	Routine   routine.Config
