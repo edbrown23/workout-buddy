@@ -50,3 +50,7 @@ Compared all 20 prescriptions and day assignments with Weekly Plan and Lift Cont
 - [x] Update routine-order checks and configuration documentation.
 
 Verification: `go test ./internal/routine` passed. Verified the corrected, unlogged third exercise in the existing Tuesday workout through the running app at localhost:8080. That local data correction is not part of this commit. Eric accepted the revision and requested commit and push.
+
+### CI correction — accepted December 22, 2026
+
+CI run 51039582351 failed in `TestSchedule` because it required exactly 20 HTML details panels. Removed that incidental count assertion rather than replacing it with 21; prescription-rendering checks remain. Verified with `go test -count=1 -run '^TestSchedule$' .`. Eric accepted the correction and requested commit and push.
