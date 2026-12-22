@@ -30,6 +30,17 @@ The server applies embedded migrations on startup. Set `DATABASE_URL` to overrid
 
 Open http://127.0.0.1:8080/ or set HTTP_ADDR to another trusted address. GET /healthz returns 200 when the database responds and 503 when unavailable. There is no authentication. The binary embeds the templates, CSS and HTMX 2.0.8. No frontend build is required.
 
+## Install on a phone
+
+Open the app over HTTPS with a certificate the phone trusts. Browsers do not offer the full install over plain HTTP, except on localhost.
+
+- **iPhone:** in Safari, tap Share, then Add to Home Screen.
+- **Android:** in Chrome, open the menu, then tap Install app or Add to Home screen.
+
+The installed app still needs the home server. If it is unreachable, the app shows a Retry page. Sets are never queued or cached on the phone. Use Reload in the header to refresh. New deployments appear on the next load.
+
+The icons are PNG exports of web/icon.svg. Regenerate all three sizes if it changes.
+
 ## Verify changes
 
 ```sh

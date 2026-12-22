@@ -1,6 +1,6 @@
 # 011 · Installable app (PWA)
 
-**Status** Draft
+**Status** In Progress
 
 **Dependencies** 002, 004, 010 (served over trusted HTTPS)
 
@@ -23,12 +23,13 @@ No database changes. The browser stores only the offline page.
 
 ## Implementation checklist
 
-- [ ] Add the icons, manifest and page metadata
-- [ ] Serve the manifest and service worker with correct content types and `Cache-Control: no-cache`
-- [ ] Add the service worker and offline page
-- [ ] Add the Reload button and Retry links on full-page errors
-- [ ] Adjust safe-area spacing
-- [ ] Document installation and the HTTPS requirement in the README
+- [x] Add the icons, manifest and page metadata
+- [x] Serve the manifest and service worker with correct content types and `Cache-Control: no-cache`
+- [x] Add the service worker and offline page
+- [x] Add the Reload button and Retry links on full-page errors
+- [x] Adjust safe-area spacing
+- [x] Document installation and the HTTPS requirement in the README
+- [ ] Verify installation on the phone against the live install
 
 ## Acceptance criteria and edge cases
 
@@ -47,7 +48,12 @@ Go tests cover routes, content types, cache headers, manifest icon paths and err
 
 Offline logging or viewing, push notifications, background sync, rest timers, app store packaging and automatic refresh on resume.
 
-## Open questions
+## Decisions — approved December 21, 2026
 
-1. Is online only right, or does the gym lose Wi-Fi often enough to justify offline logging? Offline logging would need its own plan covering a local queue, retry-safe saves and conflict handling.
-2. Installation can only be tested over HTTPS, and pushing to main deploys. Is it acceptable to accept the feature from local browser checks, then verify on the phone after deployment? The alternative is a temporary HTTPS address for the local build before acceptance.
+Online only. Eric approved deploying before acceptance and will verify the live install on a phone.
+
+## Verification
+
+Tested the production image in headless Chrome against a disposable database. Chrome reported no manifest or installability errors. Covered a stopped server during a save and a tab change, a plain-text proxy error, a database outage, and recovery from each. The failed save was not replayed and the browser cached nothing.
+
+Limitation: starting a workout or adding an exercise submits a full page. If the server is unreachable at that moment, the browser shows its own error because the worker never intercepts saves. Close and reopen the app to recover.

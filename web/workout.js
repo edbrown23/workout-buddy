@@ -57,3 +57,20 @@ document.addEventListener("htmx:afterRequest", event => {
     event.target.querySelector(".results").textContent = "Could not load history. Reload to retry.";
   }
 });
+
+// An installed app has no browser reload button.
+document.addEventListener("click", event => {
+  if (event.target.closest(".reload")) location.reload();
+});
+
+// A failed tab change would otherwise do nothing. Load it as a full page to show the error and Retry.
+for (const failure of ["htmx:sendError", "htmx:responseError"]) {
+  document.addEventListener(failure, event => {
+    const {boosted, requestConfig, pathInfo} = event.detail;
+    if (boosted && requestConfig.verb === "get") location.assign(pathInfo.requestPath);
+  });
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}

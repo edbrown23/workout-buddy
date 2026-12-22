@@ -8,5 +8,8 @@
 !web/*.html
 !web/*.css
 !web/*.js
+!web/*.svg
+!web/*.png
+!web/*.webmanifest
 !web/htmx.LICENSE
 **/*_test.go

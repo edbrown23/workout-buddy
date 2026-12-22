@@ -188,7 +188,7 @@ func workoutHandler(pool *pgxpool.Pool, cfg routine.Config, views *template.Temp
 	return func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, 8192)
 		if r.ParseForm() != nil {
-			http.Error(w, "Check form fields", 400)
+			pageError(w, r, "Check form fields", 400)
 			return
 		}
 		f := r.PostForm
@@ -242,13 +242,13 @@ func workoutHandler(pool *pgxpool.Pool, cfg routine.Config, views *template.Temp
 		})
 		switch {
 		case errors.Is(err, unfinished):
-			http.Error(w, unfinished.Error(), 422)
+			pageError(w, r, unfinished.Error(), 422)
 		case errors.Is(err, invalid):
-			http.Error(w, "Check the exercise state, weight, and count.", 422)
+			pageError(w, r, "Check the exercise state, weight, and count.", 422)
 		case errors.Is(err, pgx.ErrNoRows):
-			http.Error(w, "Workout changed. Reload to check saved sets.", 409)
+			pageError(w, r, "Workout changed. Reload to check saved sets.", 409)
 		case err != nil:
-			http.Error(w, "Save unconfirmed. Reload to check saved sets.", 503)
+			pageError(w, r, "Save unconfirmed. Reload to check saved sets.", 503)
 		case f.Get("op") == "end" && r.Header.Get("HX-Request") == "true":
 			w.Header().Set("HX-Redirect", "/")
 			w.WriteHeader(200)

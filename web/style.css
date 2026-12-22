@@ -2,7 +2,9 @@
 :root { color-scheme: dark; --lime: #c0fa62; --muted: #a5abb2 }
 body {
   background: #101113; color: #f7f8fa; font: 16px/1.45 system-ui;
-  margin: 0 auto; max-width: 580px; padding: 18px 14px 120px;
+  margin: 0 auto; max-width: 580px;
+  padding: calc(18px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    calc(120px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   font-variant-numeric: tabular-nums;
 }
 header, nav { display: flex; align-items: center; justify-content: space-between }
@@ -93,3 +95,12 @@ header { flex-wrap: wrap; gap: 6px 14px }
 .lift-history details { border: none }
 .lift-history summary { color: var(--muted); font-size: 14px }
 .lift-history .memo { max-width: min(75vw,450px) }
+
+/* Keep scrolled content from showing behind the phone's status bar. */
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; z-index: 1;
+  height: env(safe-area-inset-top); background: #101113;
+}
+.reload { background: none; border: 1px solid #383b40; color: var(--lime); font-size: 14px; padding: 9px 14px }
+.failure { padding-top: 15vh; text-align: center }
+.failure a { display: block; background: var(--lime); color: #182207; border-radius: 10px; padding: 14px; font-weight: 600; text-decoration: none }

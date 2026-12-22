@@ -73,9 +73,7 @@ func appRoutes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Contex
 		fmt.Fprint(w, worker.Status())
 	})
 	views := template.Must(template.New("index.html").Funcs(template.FuncMap{"workbookURL": worker.WorkbookURL, "indexNumber": func(i int) int { return i + 1 }}).ParseFS(assets, "web/*.html"))
-	for _, path := range []string{"/web/workout.js", "/web/style.css", "/web/htmx.min.js"} {
-		mux.Handle("GET "+path, http.FileServerFS(assets))
-	}
+	assetRoutes(mux)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
@@ -107,13 +105,13 @@ func appRoutes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Contex
 				ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 				defer cancel()
 				if err := data.Progress.load(ctx, db.New(pool), r.URL.Query().Get("lift"), r.URL.Query().Get("view")); err != nil {
-					http.Error(w, "Progress unavailable. Reload to retry.", 503)
+					pageError(w, r, "Progress unavailable. Reload to retry.", 503)
 					return
 				}
 			}
 			if title == "History" && pool != nil {
 				if err := data.History.load(r, pool); err != nil {
-					historyError(w, err)
+					historyError(w, r, err)
 					return
 				}
 			}
@@ -121,7 +119,7 @@ func appRoutes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Contex
 				ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 				defer cancel()
 				if err := data.load(ctx, pool); err != nil {
-					http.Error(w, "Workout unavailable. Reload to retry.", 503)
+					pageError(w, r, "Workout unavailable. Reload to retry.", 503)
 					return
 				}
 			}

@@ -2,14 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Workout Buddy</title>
+<meta name="theme-color" content="#101113">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<link rel="manifest" href="/web/app.webmanifest">
+<link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/web/apple-touch-icon.png">
 <link rel="stylesheet" href="/web/style.css">
 <script defer src="/web/htmx.min.js"></script>
 <script defer src="/web/workout.js"></script>
 </head>
 <body hx-history="false">
 <header><span><svg width="36" height="26" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 13H34M5 7V19M11 3V23M25 3V23M31 7V19"/></svg> Workout Buddy</span>
+  <button class="reload" type="button">Reload</button>
   {{with workbookURL}}<a class="sheet-link" href="{{.}}" target="_blank" rel="noopener noreferrer">Open sheet ↗</a>{{end}}
   <small class="sync-status" role="status" hx-get="/backup/status" hx-trigger="load, every 30s" hx-swap="innerHTML">Checking Google Sheets…</small>
 </header>

@@ -50,14 +50,14 @@ type recentLift struct {
 	Card card
 }
 
-func historyError(w http.ResponseWriter, err error) {
+func historyError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, invalid):
-		http.Error(w, "Check the submitted fields.", 422)
+		pageError(w, r, "Check the submitted fields.", 422)
 	case errors.Is(err, pgx.ErrNoRows):
-		http.Error(w, "Session changed or unavailable. Reload history.", 409)
+		pageError(w, r, "Session changed or unavailable. Reload history.", 409)
 	default:
-		http.Error(w, "History unavailable. Reload to verify your changes.", 503)
+		pageError(w, r, "History unavailable. Reload to verify your changes.", 503)
 	}
 }
 
@@ -72,7 +72,7 @@ func historyRoutes(mux *http.ServeMux, pool *pgxpool.Pool, views *template.Templ
 				opts = pgx.TxOptions{}
 				r.Body = http.MaxBytesReader(w, r.Body, 65536)
 				if r.ParseForm() != nil {
-					historyError(w, invalid)
+					historyError(w, r, invalid)
 					return
 				}
 			}
@@ -95,7 +95,7 @@ func historyRoutes(mux *http.ServeMux, pool *pgxpool.Pool, views *template.Templ
 				return err
 			})
 			if err != nil {
-				historyError(w, err)
+				historyError(w, r, err)
 				return
 			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
