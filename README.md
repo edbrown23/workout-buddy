@@ -65,6 +65,8 @@ The server reads routine.yaml from the working directory at startup. Set ROUTINE
 
 The server validates configuration before connecting to PostgreSQL.
 
+Tuesday's third exercise is Incline Barbell Bench (3 × 10 reps, total barbell pounds). Friday's second is Incline DB Bench (3 × 10 reps, weight per dumbbell). The dumbbell exercise retains its existing key for history and weight continuity; the barbell variation uses a separate key. Existing sessions retain their saved prescriptions.
+
 ## Log a workout
 
 Choose a weekday to start. The server uses its local timezone for the date and suggested routine. Set TZ=America/New_York in the server environment for Eastern time. The most recently used unfinished session opens on return. Switch routine keeps separate sessions. Selecting the same day resumes its unfinished session or starts a fresh one after completion.

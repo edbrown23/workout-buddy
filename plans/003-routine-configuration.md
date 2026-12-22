@@ -24,7 +24,7 @@ Stable exercise keys separate main and easy squats. Define display name, day, or
 
 ## Acceptance criteria and edge cases
 
-All 20 entries appear on the correct days, including Tuesday triceps extensions. A zero minimum for optional RDLs is valid. Invalid definitions identify the offending field.
+All 21 entries appear on the correct days, including Tuesday triceps extensions. Tuesday's third exercise is Incline Barbell Bench and Friday's second is Incline DB Bench, both 3 × 10 reps. A zero minimum for optional RDLs is valid. Invalid definitions identify the offending field.
 
 ## Testing strategy
 
@@ -41,3 +41,12 @@ None currently.
 ## Verification — accepted December 21, 2026
 
 Compared all 20 prescriptions and day assignments with Weekly Plan and Lift Controls. Verified ordering, duplicate and missing keys, ranges, hold units, increments and schedule rendering. Go tests, vet and build passed. Reconnecting the smoke test to a reused PGlite instance failed at migration with default pgx settings and passed with simple protocol. Standard PostgreSQL verification remains outstanding. The schedule is read-only until Plan 004.
+
+## Routine revision — accepted December 22, 2026
+
+- [x] Replace Tuesday's third exercise with a separately keyed Incline Barbell Bench, 3 × 10 reps.
+- [x] Move the existing dumbbell incline exercise to Friday's second position, named Incline DB Bench, 3 × 10 reps; retain the other Friday exercises.
+- [x] Preserve the dumbbell exercise key and saved workout history.
+- [x] Update routine-order checks and configuration documentation.
+
+Verification: `go test ./internal/routine` passed. Verified the corrected, unlogged third exercise in the existing Tuesday workout through the running app at localhost:8080. That local data correction is not part of this commit. Eric accepted the revision and requested commit and push.

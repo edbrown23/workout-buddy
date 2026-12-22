@@ -7,7 +7,7 @@ days:
   Tuesday:
     - bench_press
     - overhead_press
-    - incline_db_press
+    - incline_barbell_bench
     - lateral_raise
     - db_overhead_triceps_extension
   Thursday:
@@ -17,6 +17,7 @@ days:
     - side_plank
   Friday:
     - barbell_row
+    - incline_db_press
     - single_arm_db_row
     - db_curl
     - rear_delt_fly
@@ -80,8 +81,17 @@ exercises:
     rir: 2
     increments: [2.5]
     instructions: "Clean reps; keep shoulders comfortable."
+  incline_barbell_bench:
+    name: Incline Barbell Bench
+    sets: [3, 3]
+    target: [10, 10]
+    unit: reps
+    load: lb
+    rir: 2
+    increments: [2.5]
+    instructions: "Record total barbell weight."
   incline_db_press:
-    name: Incline DB Press
+    name: Incline DB Bench
     sets: [3, 3]
     target: [10, 10]
     unit: reps
