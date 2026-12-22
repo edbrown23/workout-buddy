@@ -141,6 +141,10 @@ Failures retry in the background with delays up to five minutes. Check connectiv
 
 ## Progress
 
-Choose an exercise from completed workouts. Each chart position represents a session, oldest to newest. Circles show the best working set for the selected metric. Diamonds show top sets separately. The weight view excludes unknown loads. Switching to reps compares counts even when weights are missing. Timed holds use seconds.
+Choose an exercise from completed workouts. Each chart position represents a session, oldest to newest. The Weight view shows the best working set as a circle and top sets as diamonds, excluding unknown loads. Timed holds keep their seconds charts.
+
+The Reps view tracks each working set in recorded order, ignoring top sets when numbering. Each set gets its own compact chart with the same rep scale and session positions, so matching counts stay visible. For example, 6/6/4 → 6/6/5 → 6/6/6 shows the third set catching up without hiding behind the first two.
+
+Numbered markers identify load segments, with the actual weight and start date listed beneath each chart. Adding weight starts a new segment rather than connecting the expected rep drop to the previous load. Mixed-weight sessions use each set's actual load. Missing sets leave gaps; unknown loads remain isolated rather than implying a constant weight. Bodyweight is labeled BW, not unknown. Swipe charts horizontally to reach later sessions in longer histories or on narrow screens. Top sets remain in session history, not the numbered rep lines.
 
 The table lists every set from newest session to oldest, including RIR and expandable notes. Corrections made in History appear when you revisit Progress.

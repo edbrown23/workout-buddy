@@ -17,6 +17,7 @@ type liftOption struct{ Key, Name string }
 
 type progressPage struct {
 	Trend     trend
+	Reps      []repSeries
 	CanToggle bool
 	Options   []liftOption
 	Selected  liftOption
@@ -92,7 +93,12 @@ func (p *progressPage) load(ctx context.Context, q *db.Queries, key, view string
 	if p.CanToggle && view == "reps" {
 		unit = "reps"
 	}
-	p.Trend = chart(p.Sessions, unit)
+	if unit == "reps" {
+		p.Trend = trend{Unit: unit}
+		p.Reps = repCharts(p.Sessions)
+	} else {
+		p.Trend = chart(p.Sessions, unit)
+	}
 	slices.Reverse(p.Sessions)
 	return nil
 }

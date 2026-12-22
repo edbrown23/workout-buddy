@@ -1,6 +1,6 @@
 # 012 · Per-set rep progression
 
-**Status** Draft — awaiting Eric's explicit approval
+**Status** Complete — accepted by Eric December 22, 2026
 
 **Dependencies** 009
 
@@ -12,6 +12,7 @@ Show double progression: build reps across working sets at a fixed weight, incre
 
 - Keep the Weight/Reps switch for loaded rep exercises and the existing Weight view.
 - In the Reps view, draw one labeled trend line per working-set position in recorded order: Set 1, Set 2, Set 3, and so on. Do not rank sets by reps or collapse them to a session maximum or total.
+- Render set lines as vertically stacked, labeled mini-charts with the same rep scale and session positions, so equal rep counts never hide another set's line. Numbered segment markers identify load labels beneath each chart.
 - Mark weight changes and start a new labeled segment when weight changes, rather than connecting rep counts across different loads. Label the initial load too. Use actual recorded loads, not current routine prescriptions.
 - The normal case is one weight across all working sets. For occasional mixed-weight sessions, retain each set's actual load and break the affected set-position line when its load changes; do not invent a shared session load.
 - Keep top sets separate from working-set lines and clearly identified in session details.
@@ -23,11 +24,11 @@ Show double progression: build reps across working sets at a fixed weight, incre
 
 ## Implementation checklist
 
-- [ ] Replace session-best reps plotting with working-set-position series.
-- [ ] Add load labels and segment boundaries, including mixed and unknown loads.
-- [ ] Keep top sets separate and preserve exact session details and existing Weight/seconds views.
-- [ ] Update affected tests and user documentation.
-- [ ] Demonstrate mobile Progress with synthetic progression cycles and edge cases.
+- [x] Replace session-best reps plotting with working-set-position series.
+- [x] Add load labels and segment boundaries, including mixed and unknown loads.
+- [x] Keep top sets separate and preserve exact session details and existing Weight/seconds views.
+- [x] Update affected tests and user documentation.
+- [x] Demonstrate mobile Progress with synthetic progression cycles and edge cases.
 
 ## Acceptance criteria and edge cases
 
@@ -49,3 +50,12 @@ Run narrow affected progress tests using synthetic constant-load progression, we
 ## Out of scope
 
 Total-reps scores, estimated strength scores, coaching, automatic weight increases and changes to workout logging.
+
+## Verification — December 22, 2026
+
+- Six focused Go tests passed: page rendering, existing weight peaks and timed/bodyweight metrics, rep progression cycles, mixed loads/missing sets and unknown/bodyweight/top-only histories.
+- Ran the real application against an isolated local PostgreSQL cluster containing only synthetic fixtures; Google Sheets backup was disabled.
+- Verified mobile rendering at 390px and 320px, with no page-level horizontal overflow. Equal rep counts remain visible in separate panels; narrow charts scroll horizontally.
+- Browser checks exercised a 6/6/4 → 6/6/5 → 6/6/6 cycle followed by a weight increase and rebuilding reps, direct `view=reps` navigation, HTMX metric/exercise switching, empty history, mixed weights, missing sets, unknown loads, bodyweight, top-only history and unchanged Weight/seconds charts.
+- Saved a synthetic set correction through History and confirmed both the rep point and load-segment boundary changed on returning to Progress.
+- Eric accepted the implementation and authorized committing and pushing it December 22, 2026. Desktop browser mobile emulation was used; no physical-phone verification.

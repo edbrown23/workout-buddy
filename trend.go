@@ -65,21 +65,10 @@ func chart(sessions []performance, unit string) trend {
 	if len(sessions) > 1 {
 		t.Last = sessions[len(sessions)-1].Date.Format("Jan 2, 06")
 	}
-	step := math.Max(1, math.Ceil((high-low)/4))
-	if unit == "lb" && high-low >= 10 {
-		step = math.Ceil(step/5) * 5
-	}
-	bottom := math.Max(0, math.Floor((low+high)/2-2*step))
-	if high > bottom+4*step {
-		bottom = high - 4*step
-	}
-	for i := 0; i <= 4; i++ {
-		t.Guides = append(t.Guides, guide{144 - 32*float64(i), fmt.Sprintf("%g", bottom+float64(i)*step)})
-	}
+	scaleTrend(&t, low, high)
 	var previous *point
 	for i := range t.Points {
 		p := &t.Points[i]
-		p.Y = 144 - 32*(p.Y-bottom)/step
 		if p.Top {
 			continue
 		}
@@ -89,6 +78,23 @@ func chart(sessions []performance, unit string) trend {
 		previous = p
 	}
 	return t
+}
+
+func scaleTrend(t *trend, low, high float64) {
+	step := math.Max(1, math.Ceil((high-low)/4))
+	if t.Unit == "lb" && high-low >= 10 {
+		step = math.Ceil(step/5) * 5
+	}
+	bottom := math.Max(0, math.Floor((low+high)/2-2*step))
+	if high > bottom+4*step {
+		bottom = high - 4*step
+	}
+	for i := 0; i <= 4; i++ {
+		t.Guides = append(t.Guides, guide{144 - 32*float64(i), fmt.Sprintf("%g", bottom+float64(i)*step)})
+	}
+	for i := range t.Points {
+		t.Points[i].Y = 144 - 32*(t.Points[i].Y-bottom)/step
+	}
 }
 
 func (e effort) score(unit string) float64 {

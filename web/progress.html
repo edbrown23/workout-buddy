@@ -1,19 +1,49 @@
 {{define "progress"}}
 {{if .Options}}
 <form class="choose-lift" method="get" action="/progress" hx-get="/progress" hx-target="#screen" hx-swap="outerHTML" hx-trigger="change, submit" hx-push-url="true">
+  {{if eq .Trend.Unit "reps"}}<input type="hidden" name="view" value="reps">{{end}}
   <select name="lift" aria-label="Exercise">
     {{range .Options}}<option value="{{.Key}}" {{if eq .Key $.Selected.Key}}selected{{end}}>{{.Name}}</option>{{end}}
   </select>
   <noscript><button>View</button></noscript>
 </form>
 <article class="trend">
-  <header><h2>Session bests</h2><small>{{.Trend.Unit}}</small></header>
+  <header><h2>{{if eq .Trend.Unit "reps"}}Working-set reps{{else}}Session bests{{end}}</h2><small>{{.Trend.Unit}}</small></header>
   {{if .CanToggle}}
   <div class="metric" hx-boost="true" hx-target="#screen" hx-swap="outerHTML">
     <a href="/progress?lift={{.Selected.Key}}" {{if eq .Trend.Unit "lb"}}aria-current="true"{{end}}>Weight</a>
     <a href="/progress?lift={{.Selected.Key}}&amp;view=reps" {{if eq .Trend.Unit "reps"}}aria-current="true"{{end}}>Reps</a>
   </div>
   {{end}}
+  {{if eq .Trend.Unit "reps"}}
+  <p class="chart-hint">Each set has its own line on the same scale. Breaks mark load changes, unknown loads or missing sets. Swipe charts for later sessions. Top sets stay in history below.</p>
+  {{range .Reps}}
+  <section class="rep-series" aria-label="Working set {{.Set}}">
+    <h3>Set {{.Set}}</h3>
+    <div class="rep-scroll" tabindex="0" role="region" aria-label="Set {{.Set}} reps chart; scroll horizontally for later sessions">
+      <svg width="{{.Width}}" viewBox="0 0 {{.Width}} 198" role="img" aria-label="Set {{.Set}} reps, oldest to newest. Numbered markers identify load segments listed below. Exact sets in session history.">
+        {{range $i, $segment := .Segments}}
+        <line x1="{{.X}}" x2="{{.X}}" y1="20" y2="168" class="segment-guide"/>
+        <text x="{{.X}}" y="12" text-anchor="middle" class="segment-number">{{indexNumber $i}}</text>
+        {{end}}
+        <g transform="translate(0,24)">
+          {{range .Guides}}<line x1="38" x2="100%" y1="{{.Y}}" y2="{{.Y}}" stroke="#393d41"/><text x="32" y="{{.Y}}" dy="4" text-anchor="end">{{.Label}}</text>{{end}}
+          {{range .Lines}}<polyline points="{{.}}" fill="none" stroke="currentColor" stroke-width="2"/>{{end}}
+          {{range .Points}}
+          <circle cx="{{.X}}" cy="{{.Y}}" r="3.5" fill="currentColor"><title>{{.Label}}</title></circle>
+          {{end}}
+          <text x="38" y="166">{{.First}}</text><text x="{{.Width}}" dx="-10" y="166" text-anchor="end">{{.Last}}</text>
+        </g>
+      </svg>
+    </div>
+    <ol class="load-segments" aria-label="Set {{.Set}} load segments">
+      {{range .Segments}}<li><strong>{{.Load}}</strong> · {{.Date}}</li>{{end}}
+    </ol>
+  </section>
+  {{else}}
+  <p>No recorded working sets for this lift yet. Any top sets appear in session history.</p>
+  {{end}}
+  {{else}}
   {{with .Trend}}
   {{if .Points}}
   <svg viewBox="0 0 320 174" role="img" aria-label="Best {{.Unit}} per session, oldest to newest. Exact sets in the table below.">
@@ -27,6 +57,7 @@
   </svg>
   <div class="legend"><span>● Working</span><span>◇ Top set</span></div>
   {{else}}No recorded sets for this lift yet.{{end}}
+  {{end}}
   {{end}}
 </article>
 <article class="lift-history">

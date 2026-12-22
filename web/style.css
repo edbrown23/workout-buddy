@@ -95,6 +95,16 @@ header { flex-wrap: wrap; gap: 6px 14px }
 .lift-history details { border: none }
 .lift-history summary { color: var(--muted); font-size: 14px }
 .lift-history .memo { max-width: min(75vw,450px) }
+.chart-hint { color: var(--muted); font-size: 14px; line-height: 1.5 }
+.rep-series { border-top: 1px solid #383b40; margin-top: 16px; padding-top: 12px }
+.rep-series h3 { margin: 0; color: white; font-size: 16px }
+.rep-scroll { overflow-x: auto }
+.rep-scroll:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px }
+.rep-scroll svg { width: auto; min-width: 100%; display: block }
+.segment-guide { stroke: #a5abb2; stroke-dasharray: 3 4 }
+.trend .segment-number { fill: #ffc574; font-weight: 700 }
+.load-segments { padding-left: 24px; margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7 }
+.load-segments li::marker, .load-segments strong { color: #ffc574 }
 
 /* Keep scrolled content from showing behind the phone's status bar. */
 body::before {
