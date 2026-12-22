@@ -17,6 +17,7 @@ Make recording a normal set a single tap. Keep the lifter in control of progress
 - [009 · Progress tracking](009-progress-tracking.md) — Review performance per exercise over time.
 - [010 · Home server deployment](010-deployment.md) — Ship a reproducible Dockerfile and home-server runbook.
 - [011 · Installable app](011-installable-app.md) — Install on a phone home screen and open full screen. Still requires the home server.
+- [012 · Remove the Progress reps view](012-remove-reps-view.md) — Draft: remove reps charts while retaining recorded reps and session history.
 
 ## Deferred features
 
