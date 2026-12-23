@@ -1,6 +1,5 @@
 {{define "picker"}}
-<form action="/workout" method="post" class="picker">
-  <input type="hidden" name="op" value="start">
+<form action="/" method="get" class="picker">
   {{range .Routine.Weekdays}}
     <button name="day" value="{{.}}" {{if eq . $.Today}}class="primary"{{end}}>{{.}}{{if eq . $.Today}} · Today{{end}}</button>
   {{end}}
@@ -8,13 +7,18 @@
 {{end}}
 
 {{define "identity"}}
+{{if .ID}}
 <input type="hidden" name="workout" value="{{.WorkoutID}}">
 <input type="hidden" name="exercise" value="{{.ID}}">
 <input type="hidden" name="token" value="{{.RequestID}}">
+{{else}}
+<input type="hidden" name="day" value="{{.Day}}">
+<input type="hidden" name="key" value="{{.ExerciseKey}}">
+{{end}}
 {{end}}
 
 {{define "card"}}
-<article class="lift" data-state="{{.State}}" data-name="{{.Plan.Name}}" data-count="{{len .Sets}}" id="lift-{{.ID}}" hx-target="closest article" hx-swap="outerHTML" hx-sync="closest article:drop" hx-request='{"timeout":12000}'>
+<article class="lift" data-state="{{.State}}" data-name="{{.Plan.Name}}" data-count="{{len .Sets}}" id="lift-{{.ExerciseKey}}" hx-target="closest article" hx-swap="outerHTML" hx-sync="closest article:drop" hx-request='{"timeout":12000}'>
   <details {{if .Open}}open{{end}}>
     <summary>{{.Plan.Name}}{{if .Plan.Optional}} · Optional{{end}}
       <span>{{.Plan.Prescription}}{{if .Plan.RIR}} · RIR {{.Plan.RIR}}+{{end}} · {{len .Sets}} logged</span>
@@ -49,7 +53,7 @@
       <label>Working lb{{if eq .Plan.Load "per_dumbbell"}} per dumbbell{{end}} · 0 for bodyweight
         <input type="number" name="weight" min="0" step="any" required inputmode="decimal" placeholder="Enter weight" value="{{if .WorkingLb}}{{.WorkingLb}}{{end}}">
       </label>
-      <button name="op" value="weight">Set weight</button>
+      {{if .ID}}<button name="op" value="weight">Set weight</button>{{end}}
       <span class="hint">Tap {{if or (eq .Plan.Unit "seconds") (eq .Plan.Unit "seconds_per_side")}}seconds{{else}}reps{{end}} to log a working set</span>
       <div class="quick">
         {{range .Choices}}<button name="amount" value="{{.}}" {{if eq . (index $.Plan.Target 1)}}class="primary"{{end}}>{{.}}</button>{{end}}
@@ -86,7 +90,7 @@
           <button class="primary" name="op" value="finish">Save &amp; finish exercise</button>
         </form>
       </details>
-    {{else}}
+    {{else if .ID}}
       <form method="post" action="/workout" hx-post="/workout">
         {{template "identity" .}}<button name="op" value="skip">Skip exercise</button>
       </form>

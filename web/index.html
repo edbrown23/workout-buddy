@@ -30,8 +30,13 @@
   <main>
     <h1>{{.Title}}</h1>
     {{if eq .Title "Workout"}}
-      {{if .Session.ID}}
+      {{if .Cards}}
+        {{if .Session.ID}}
         <h2>{{.Session.RoutineDay}} · {{.Session.WorkoutDate.Time.Format "Jan 2"}}</h2>
+        {{else}}
+        <h2>{{.Day}} · Not started</h2>
+        <small>Your first saved set starts this workout.</small>
+        {{end}}
         <details><summary>Switch routine</summary>{{template "picker" .}}</details>
         {{range .Cards}}{{template "card" .}}{{end}}
         {{if .Available}}
@@ -41,6 +46,7 @@
           <button name="op" value="add">Add exercise</button>
         </form>
         {{end}}
+        {{if .Session.ID}}
         <details class="finish end">
           <summary>Finish workout</summary>
           <form method="post" action="/workout" hx-post="/workout" hx-swap="none">
@@ -51,6 +57,7 @@
             <output role="status"></output>
           </form>
         </details>
+        {{end}}
       {{else}}
       {{template "picker" .}}
       {{range $day := .Routine.Weekdays}}

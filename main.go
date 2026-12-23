@@ -118,7 +118,13 @@ func appRoutes(pool *pgxpool.Pool, cfg routine.Config, check func(context.Contex
 			if title == "Workout" && pool != nil {
 				ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 				defer cancel()
-				if err := data.load(ctx, pool); err != nil {
+				data.Day = r.URL.Query().Get("day")
+				err := data.load(ctx, pool)
+				if errors.Is(err, invalid) {
+					pageError(w, r, "Routine not found.", 404)
+					return
+				}
+				if err != nil {
 					pageError(w, r, "Workout unavailable. Reload to retry.", 503)
 					return
 				}

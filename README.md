@@ -69,7 +69,7 @@ Tuesday's third exercise is Incline Barbell Bench (3 × 10 reps, total barbell p
 
 ## Log a workout
 
-Choose a weekday to start. The server uses its local timezone for the date and suggested routine. Set TZ=America/New_York in the server environment for Eastern time. The most recently used unfinished session opens on return. Switch routine keeps separate sessions. Selecting the same day resumes its unfinished session or starts a fresh one after completion.
+Choose a weekday to view its routine. Viewing never creates a workout. Your first saved set does, and dates the workout that day. The server uses its local timezone for the date and suggested routine. Set TZ=America/New_York in the server environment for Eastern time. The unfinished session you last changed opens on return. Switch routine keeps separate sessions. Selecting a day opens its unfinished session, or a preview marked Not started. A resumed session keeps its date unless you delete all its sets, in which case the next set dates it again.
 
 Enter pounds (zero means bodyweight), then tap the completed reps or seconds. Set weight saves the default without recording a set. Custom count or top set supports other amounts and separate top weights. Tap an existing set to edit or delete it. Add exercise offers configured lifts that are absent from the session.
 
@@ -84,7 +84,7 @@ After at least one set, expand **Finish exercise**. Enter optional RIR and notes
 
 **Save & finish exercise** saves the summary and opens the next active card. Reopen a finished or skipped exercise to change it before saving the workout.
 
-**Finish workout** lists any logged lifts that still need review and lets you explicitly skip untouched exercises. After saving, starting a new workout loads the latest completed decision for each exercise. Skips preserve the previous decision.
+**Finish workout** lists any logged lifts that still need review and lets you explicitly skip untouched exercises. After saving, opening a routine loads the latest completed decision for each exercise. Skips preserve the previous decision.
 
 ## Review workout history
 

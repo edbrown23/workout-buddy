@@ -89,6 +89,23 @@ func (q *Queries) CurrentWorkout(ctx context.Context) (Workout, error) {
 	return i, err
 }
 
+const dateEmptyWorkout = `-- name: DateEmptyWorkout :exec
+UPDATE workouts SET workout_date=$2, started_at=clock_timestamp()
+WHERE workouts.id=$1 AND NOT EXISTS (
+  SELECT 1 FROM workout_sets s JOIN exercise_logs e ON e.id=s.exercise_id WHERE e.workout_id=workouts.id
+)
+`
+
+type DateEmptyWorkoutParams struct {
+	ID          int64
+	WorkoutDate pgtype.Date
+}
+
+func (q *Queries) DateEmptyWorkout(ctx context.Context, arg DateEmptyWorkoutParams) error {
+	_, err := q.db.Exec(ctx, dateEmptyWorkout, arg.ID, arg.WorkoutDate)
+	return err
+}
+
 const deleteSet = `-- name: DeleteSet :execrows
 DELETE FROM workout_sets WHERE id=$1 AND exercise_id=$2
 `
@@ -199,6 +216,25 @@ func (q *Queries) ListSets(ctx context.Context, exerciseID int64) ([]WorkoutSet,
 	return items, nil
 }
 
+const openWorkout = `-- name: OpenWorkout :one
+SELECT id, routine_day, workout_date, started_at, touched_at, completed_at, revision FROM workouts WHERE routine_day=$1 AND completed_at IS NULL
+`
+
+func (q *Queries) OpenWorkout(ctx context.Context, routineDay string) (Workout, error) {
+	row := q.db.QueryRow(ctx, openWorkout, routineDay)
+	var i Workout
+	err := row.Scan(
+		&i.ID,
+		&i.RoutineDay,
+		&i.WorkoutDate,
+		&i.StartedAt,
+		&i.TouchedAt,
+		&i.CompletedAt,
+		&i.Revision,
+	)
+	return i, err
+}
+
 const recordSet = `-- name: RecordSet :exec
 INSERT INTO workout_sets(exercise_id,position_no,is_top,weight_lb,amount)
 VALUES ($1,(SELECT coalesce(max(s.position_no),0)+1 FROM workout_sets s WHERE s.exercise_id=$1),$2,$3,$4)
@@ -223,7 +259,7 @@ func (q *Queries) RecordSet(ctx context.Context, arg RecordSetParams) error {
 
 const startWorkout = `-- name: StartWorkout :one
 INSERT INTO workouts(routine_day,workout_date) VALUES ($1,$2)
-ON CONFLICT (routine_day) WHERE completed_at IS NULL DO UPDATE SET touched_at=clock_timestamp()
+ON CONFLICT (routine_day) WHERE completed_at IS NULL DO NOTHING
 RETURNING id
 `
 

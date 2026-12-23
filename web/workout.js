@@ -39,6 +39,20 @@ function refreshReview() {
   review.querySelector("button").disabled = logged.length > 0;
 }
 document.addEventListener("DOMContentLoaded", refreshReview);
+
+// The first set replaces the whole screen. Keep the tapped card where it was.
+let tapped;
+document.addEventListener("htmx:beforeSwap", event => {
+  const card = event.detail.requestConfig.elt.closest(".lift");
+  tapped = card && event.detail.target.id === "screen" && {id: card.id, top: card.getBoundingClientRect().top};
+});
+document.addEventListener("htmx:afterSwap", event => {
+  if (!tapped || event.detail.elt.id !== "screen") return;
+  const card = document.getElementById(tapped.id);
+  if (card) scrollBy({top: card.getBoundingClientRect().top - tapped.top, behavior: "instant"});
+  tapped = null;
+});
+
 document.addEventListener("htmx:afterSwap", event => {
   if (event.detail.elt.closest(".results")) return;
   refreshReview();

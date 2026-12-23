@@ -1,10 +1,19 @@
 -- name: CurrentWorkout :one
 SELECT * FROM workouts WHERE completed_at IS NULL ORDER BY touched_at DESC, id DESC LIMIT 1;
 
+-- name: OpenWorkout :one
+SELECT * FROM workouts WHERE routine_day=$1 AND completed_at IS NULL;
+
 -- name: StartWorkout :one
 INSERT INTO workouts(routine_day,workout_date) VALUES ($1,$2)
-ON CONFLICT (routine_day) WHERE completed_at IS NULL DO UPDATE SET touched_at=clock_timestamp()
+ON CONFLICT (routine_day) WHERE completed_at IS NULL DO NOTHING
 RETURNING id;
+
+-- name: DateEmptyWorkout :exec
+UPDATE workouts SET workout_date=$2, started_at=clock_timestamp()
+WHERE workouts.id=$1 AND NOT EXISTS (
+  SELECT 1 FROM workout_sets s JOIN exercise_logs e ON e.id=s.exercise_id WHERE e.workout_id=workouts.id
+);
 
 -- name: TouchWorkout :one
 UPDATE workouts SET touched_at=clock_timestamp() WHERE id=$1 AND completed_at IS NULL RETURNING id;

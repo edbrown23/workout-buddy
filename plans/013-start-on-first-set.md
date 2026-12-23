@@ -1,6 +1,6 @@
 # 013 · Start workouts on the first saved set
 
-**Status** Approved
+**Status** Complete — accepted by Eric December 23, 2026
 
 **Dependencies** 004, 005
 
@@ -22,10 +22,10 @@ Every routine button posts `op=start`, which inserts a workout dated today and s
 
 ## Implementation checklist
 
-- [ ] Add the preview page and change the routine buttons from POST to GET
-- [ ] Create the workout on the first set, then refresh the screen with the tapped exercise still open
-- [ ] Reset the date when logging into a workout with no sets, and add the cleanup migration
-- [ ] Update tests that rely on `op=start`, plus the README
+- [x] Add the preview page and change the routine buttons from POST to GET
+- [x] Create the workout on the first set, then refresh the screen with the tapped exercise still open
+- [x] Reset the date when logging into a workout with no sets, and add the cleanup migration
+- [x] Update tests that rely on `op=start`, plus the README
 
 ## Acceptance criteria and edge cases
 
@@ -44,3 +44,11 @@ Integration tests against disposable PostgreSQL for each criterion above. Check 
 
 - An unfinished workout that has sets still resumes with its original date, even a week later.
 - Editing workout dates in History.
+
+## Verification — December 23, 2026
+
+- Integration tests against disposable PostgreSQL cover previews that write nothing, rejected first saves, two racing first taps, dating, resuming with changed YAML, emptied workouts and the cleanup migration.
+- In desktop Chrome at 390px with touch emulation and synthetic data, checked preview, first and second sets, switching routines without losing the current workout, a stale second tab and finishing a workout.
+- That check found the tapped card jumping off screen after the first set. It now stays in place.
+- The migration has not run against real data, and no physical phone was used.
+- Eric accepted the implementation and authorized committing and pushing it December 23, 2026.

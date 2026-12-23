@@ -48,23 +48,26 @@ func TestLogging(t *testing.T) {
 	}
 	load := func() screen {
 		t.Helper()
-		s := screen{Routine: cfg}
+		s := screen{Routine: cfg, Day: day}
 		if err := s.load(ctx, pool); err != nil {
 			t.Fatal(err)
 		}
 		return s
 	}
-	start := url.Values{"op": {"start"}, "day": {day}}
-	post(start, 303)
-	first := load()
-	if len(first.Cards) != 4 {
-		t.Fatal(len(first.Cards))
+	if n := len(load().Cards); n != 4 {
+		t.Fatal(n)
 	}
+	// The first set starts the workout. Remove it so the rest covers a workout with no sets.
+	post(url.Values{"day": {day}, "key": {"back_squat_main"}, "weight": {"200"}, "amount": {"5"}}, 200)
+	first := load()
 	id := strconv.FormatInt(first.Session.ID, 10)
 	form := func(i int, op, w, n string) url.Values {
 		c := load().Cards[i]
 		return url.Values{"workout": {id}, "exercise": {strconv.FormatInt(c.ID, 10)}, "token": {c.RequestID}, "op": {op}, "weight": {w}, "amount": {n}}
 	}
+	undo := form(0, "delete", "", "")
+	undo.Set("set", strconv.FormatInt(first.Cards[0].Sets[0].ID, 10))
+	post(undo, 200)
 	second := form(1, "work", "40", "8")
 	post(form(0, "weight", "205", ""), 200)
 	top := form(0, "top", "225", "3")
@@ -105,15 +108,21 @@ func TestLogging(t *testing.T) {
 	post(form(4, "work", "0", "25"), 200)
 	delete(cfg.Exercises, "back_squat_main")
 	cfg.Days[day] = cfg.Days["Friday"]
-	post(url.Values{"op": {"start"}, "day": {"Thursday"}}, 303)
-	post(start, 303)
+	other := day + "-other"
+	cfg.Days[other] = cfg.Days["Thursday"]
+	post(url.Values{"day": {other}, "key": {cfg.Days[other][0]}, "weight": {"50"}, "amount": {"5"}}, 200)
 	s := load()
 	if len(s.Cards) != 5 || len(s.Cards[0].Sets) != 3 || s.Cards[0].Plan.Name != first.Cards[0].Plan.Name || s.Cards[4].Plan.Unit != "seconds_per_side" || *s.Cards[4].Sets[0].WeightLb != 0 {
 		t.Fatal("resume or snapshot failed")
 	}
 	w := httptest.NewRecorder()
-	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/?day="+day, nil))
 	if !strings.Contains(w.Body.String(), "25s") || !strings.Contains(w.Body.String(), "225 lb × 3") {
 		t.Fatal(w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
+	if !strings.Contains(w.Body.String(), "<h2>"+other+" ·") {
+		t.Fatal("viewing a routine changed the current workout")
 	}
 }

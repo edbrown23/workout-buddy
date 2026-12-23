@@ -9,6 +9,7 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -26,12 +27,15 @@ type screen struct {
 	Title     string
 	Routine   routine.Config
 	Today     string
+	Day       string // Routine picked for viewing. Empty means the current workout.
+	Opened    string // Exercise to show open instead of the first active one.
 	Session   db.Workout
 	Cards     []card
 	Available map[string]routine.Exercise
 }
 type card struct {
 	db.ExerciseLog
+	Day      string // Set only on previews, which have no stored exercise yet.
 	Plan     routine.Exercise
 	Sets     []db.WorkoutSet
 	Open     bool
@@ -81,9 +85,18 @@ func (s *screen) load(ctx context.Context, pool *pgxpool.Pool) error {
 	// Keep the request token and displayed sets on the same snapshot.
 	return pgx.BeginTxFunc(ctx, pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
 		q := db.New(tx)
-		w, err := q.CurrentWorkout(ctx)
+		var w db.Workout
+		var err error
+		if s.Day == "" {
+			w, err = q.CurrentWorkout(ctx)
+		} else {
+			w, err = q.OpenWorkout(ctx, s.Day)
+		}
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil
+			if s.Day == "" {
+				return nil
+			}
+			return s.preview(ctx, q)
 		}
 		if err != nil {
 			return err
@@ -103,8 +116,12 @@ func (s *screen) load(ctx context.Context, pool *pgxpool.Pool) error {
 			if err != nil {
 				return err
 			}
-			c.Open = !opened && e.State == "active"
-			opened = opened || c.Open
+			if s.Opened != "" {
+				c.Open = e.ExerciseKey == s.Opened
+			} else {
+				c.Open = !opened && e.State == "active"
+				opened = opened || c.Open
+			}
 			s.Cards = append(s.Cards, c)
 			delete(s.Available, e.ExerciseKey)
 		}
@@ -112,33 +129,102 @@ func (s *screen) load(ctx context.Context, pool *pgxpool.Pool) error {
 	})
 }
 
+// preview shows a routine as it would start now, without storing anything.
+func (s *screen) preview(ctx context.Context, q *db.Queries) error {
+	if len(s.Routine.Days[s.Day]) == 0 {
+		return invalid
+	}
+	for i, key := range s.Routine.Days[s.Day] {
+		e, err := planned(ctx, q, s.Routine, key)
+		if err != nil {
+			return err
+		}
+		c, err := readCard(ctx, q, e)
+		if err != nil {
+			return err
+		}
+		c.Day = s.Day
+		c.Open = i == 0
+		s.Cards = append(s.Cards, c)
+	}
+	return nil
+}
+
 var invalid = errors.New("invalid workout input")
 
-func snapshot(ctx context.Context, q *db.Queries, w int64, cfg routine.Config, key string) error {
+// planned builds an unsaved exercise from the routine and the latest weight decision.
+func planned(ctx context.Context, q *db.Queries, cfg routine.Config, key string) (db.ExerciseLog, error) {
+	e := db.ExerciseLog{ExerciseKey: key, State: "active"}
 	plan, ok := cfg.Exercises[key]
 	if !ok {
-		return invalid
+		return e, invalid
 	}
 	data, err := json.Marshal(plan)
 	if err != nil {
-		return err
+		return e, err
 	}
 	weight, err := q.LastDecision(ctx, key)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return err
+		return e, err
 	}
 	if weight == nil {
 		seed, err := q.SeedLoad(ctx, key)
 		if err == nil {
 			weight = &seed
 		} else if !errors.Is(err, pgx.ErrNoRows) {
-			return err
+			return e, err
 		}
 	}
 	if weight == nil && plan.Load == "bodyweight" {
 		weight = new(float64)
 	}
-	return q.AddExercise(ctx, db.AddExerciseParams{WorkoutID: w, ExerciseKey: key, Prescription: string(data), WorkingLb: weight, RequestID: rand.Text()})
+	e.Prescription, e.WorkingLb = data, weight
+	return e, nil
+}
+
+func snapshot(ctx context.Context, q *db.Queries, w int64, cfg routine.Config, key string) error {
+	e, err := planned(ctx, q, cfg, key)
+	if err != nil {
+		return err
+	}
+	return q.AddExercise(ctx, db.AddExerciseParams{WorkoutID: w, ExerciseKey: key, Prescription: string(e.Prescription), WorkingLb: e.WorkingLb, RequestID: rand.Text()})
+}
+
+func today() pgtype.Date {
+	return pgtype.Date{Time: time.Now(), Valid: true}
+}
+
+func logsSet(f url.Values) bool {
+	op := f.Get("op")
+	return op == "work" || op == "top" || op == "" && f.Has("amount")
+}
+
+// startWorkout creates a workout together with its first set. It returns
+// ErrNoRows when the routine is already open, so a repeated tap can't log twice.
+func startWorkout(ctx context.Context, q *db.Queries, cfg routine.Config, f url.Values) error {
+	day, key := f.Get("day"), f.Get("key")
+	if !logsSet(f) || !slices.Contains(cfg.Days[day], key) {
+		return invalid
+	}
+	id, err := q.StartWorkout(ctx, db.StartWorkoutParams{RoutineDay: day, WorkoutDate: today()})
+	if err != nil {
+		return err
+	}
+	for _, k := range cfg.Days[day] {
+		if err := snapshot(ctx, q, id, cfg, k); err != nil {
+			return err
+		}
+	}
+	entries, err := q.ListExercises(ctx, id)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if e.ExerciseKey == key {
+			return changeSet(ctx, q, &e, f)
+		}
+	}
+	return invalid
 }
 
 func changeSet(ctx context.Context, q *db.Queries, e *db.ExerciseLog, f url.Values) error {
@@ -195,28 +281,11 @@ func workoutHandler(pool *pgxpool.Pool, cfg routine.Config, views *template.Temp
 		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 		defer cancel()
 		var result card
+		starting := f.Has("day")
 		err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 			q := db.New(tx)
-			if f.Get("op") == "start" {
-				day := f.Get("day")
-				if len(cfg.Days[day]) == 0 {
-					return invalid
-				}
-				id, err := q.StartWorkout(ctx, db.StartWorkoutParams{RoutineDay: day, WorkoutDate: pgtype.Date{Time: time.Now(), Valid: true}})
-				if err != nil {
-					return err
-				}
-				// Resuming must never apply new YAML to an existing workout.
-				entries, err := q.ListExercises(ctx, id)
-				if err != nil || len(entries) > 0 {
-					return err
-				}
-				for _, key := range cfg.Days[day] {
-					if err := snapshot(ctx, q, id, cfg, key); err != nil {
-						return err
-					}
-				}
-				return nil
+			if starting {
+				return startWorkout(ctx, q, cfg, f)
 			}
 			id, _ := strconv.ParseInt(f.Get("workout"), 10, 64)
 			if _, err := q.TouchWorkout(ctx, id); err != nil {
@@ -234,12 +303,21 @@ func workoutHandler(pool *pgxpool.Pool, cfg routine.Config, views *template.Temp
 			if err != nil {
 				return err
 			}
+			if logsSet(f) {
+				if err := q.DateEmptyWorkout(ctx, db.DateEmptyWorkoutParams{ID: id, WorkoutDate: today()}); err != nil {
+					return err
+				}
+			}
 			if err := updateExercise(ctx, q, &entry, f); err != nil {
 				return err
 			}
 			result, err = readCard(ctx, q, entry)
 			return err
 		})
+		started := screen{Title: "Workout", Routine: cfg, Today: time.Now().Weekday().String(), Day: f.Get("day"), Opened: f.Get("key")}
+		if err == nil && starting && r.Header.Get("HX-Request") == "true" {
+			err = started.load(ctx, pool)
+		}
 		switch {
 		case errors.Is(err, unfinished):
 			pageError(w, r, unfinished.Error(), 422)
@@ -252,6 +330,13 @@ func workoutHandler(pool *pgxpool.Pool, cfg routine.Config, views *template.Temp
 		case f.Get("op") == "end" && r.Header.Get("HX-Request") == "true":
 			w.Header().Set("HX-Redirect", "/")
 			w.WriteHeader(200)
+		case starting && r.Header.Get("HX-Request") == "true":
+			// Every card now has a stored ID and token, so replace them all.
+			w.Header().Set("HX-Retarget", "#screen")
+			w.Header().Set("HX-Reswap", "outerHTML")
+			if views.ExecuteTemplate(w, "screen", started) != nil {
+				return
+			}
 		case result.ID != 0 && r.Header.Get("HX-Request") == "true":
 			if views.ExecuteTemplate(w, "card", result) != nil {
 				return

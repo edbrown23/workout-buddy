@@ -39,7 +39,7 @@ func TestCompletion(t *testing.T) {
 	}
 	h := routes(pool, cfg, db.New(pool).CheckDatabase)
 	load := func() screen {
-		s := screen{Routine: cfg}
+		s := screen{Routine: cfg, Day: day}
 		if err := s.load(ctx, pool); err != nil {
 			t.Fatal(err)
 		}
@@ -51,10 +51,11 @@ func TestCompletion(t *testing.T) {
 			extra = url.Values{}
 		}
 		extra.Set("op", op)
-		if op == "start" {
+		s := load()
+		if s.Session.ID == 0 {
 			extra.Set("day", day)
+			extra.Set("key", s.Cards[i].ExerciseKey)
 		} else {
-			s := load()
 			extra.Set("workout", strconv.FormatInt(s.Session.ID, 10))
 			if i >= 0 {
 				c := s.Cards[i]
@@ -71,7 +72,6 @@ func TestCompletion(t *testing.T) {
 		}
 	}
 	end := func(code int) { post(-1, "end", url.Values{"skip_remaining": {"on"}}, code) }
-	post(-1, "start", nil, 303)
 	post(0, "finish", url.Values{"next": {"100"}}, 422)
 	post(0, "work", url.Values{"weight": {"205"}, "amount": {"5"}}, 303)
 	post(0, "top", url.Values{"weight": {"225"}, "amount": {"3"}}, 303)
@@ -89,7 +89,6 @@ func TestCompletion(t *testing.T) {
 	post(2, "finish", url.Values{"next": {"0"}}, 303)
 	post(-1, "end", nil, 422)
 	end(303)
-	post(-1, "start", nil, 303)
 	s := load()
 	if *s.Cards[0].WorkingLb != 207.5 || s.Cards[1].WorkingLb != nil || *s.Cards[2].WorkingLb != 0 || s.Cards[2].Previous.Rir != nil {
 		t.Fatal("incorrect next weight or missing RIR")
@@ -97,20 +96,21 @@ func TestCompletion(t *testing.T) {
 	if prev := s.Cards[0].Previous; prev.Notes != "smooth" || len(prev.Sets) != 2 || *prev.Rir != 0 {
 		t.Fatal("previous session lost")
 	}
+	post(0, "skip", nil, 422)
+	post(1, "work", url.Values{"weight": {"95"}, "amount": {"5"}}, 303)
+	post(1, "finish", url.Values{"next": {"95"}}, 303)
 	post(0, "skip", nil, 303)
 	end(303)
-	post(-1, "start", nil, 303)
 	if *load().Cards[0].WorkingLb != 207.5 {
 		t.Fatal("skip erased decision")
 	}
-	old := load().Session.ID
 	post(0, "work", url.Values{"weight": {"180"}, "amount": {"5"}}, 303)
+	old := load().Session.ID
 	post(0, "finish", url.Values{"next": {"180"}}, 303)
 	end(303)
 	if _, err := pool.Exec(ctx, "UPDATE workouts SET workout_date=workout_date-7 WHERE id=$1", old); err != nil {
 		t.Fatal(err)
 	}
-	post(-1, "start", nil, 303)
 	if *load().Cards[0].WorkingLb != 207.5 {
 		t.Fatal("backdated decision overrode current weight")
 	}
