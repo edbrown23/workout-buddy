@@ -1,6 +1,6 @@
 # 015 · Ship the routine in the image
 
-**Status** In Progress
+**Status** Complete
 
 **Dependencies** 003, 010
 
@@ -25,9 +25,9 @@ Tradeoffs:
 
 - [x] Allow routine.yaml in .dockerignore and copy it in the Dockerfile, readable by the non-root user
 - [x] Update README.md and DEPLOYMENT.md, which describe the mounted file and the home lab copy
-- [ ] After acceptance, push and confirm the cluster runs the new image
-- [ ] Confirm both routine copies still match, then remove the home lab copy, ConfigMap, volume and mount
-- [ ] Confirm the app restarts without the mount and shows the current routine
+- [x] After acceptance, push and confirm the cluster runs the new image
+- [x] Confirm both routine copies still match, then remove the home lab copy, ConfigMap, volume and mount
+- [x] Confirm the app restarts without the mount and shows the current routine
 
 ## Acceptance criteria and edge cases
 
@@ -51,4 +51,5 @@ Changes to exercises, reloading without a restart, fetching the routine from Git
 - The routine in the image is identical to routine.yaml. The image's app, config and import directories contain only the binary and the routine.
 - Go vet and tests passed, including the integration tests against disposable PostgreSQL.
 - Rendered the home lab cleanup in a scratch copy: only the ConfigMap, volume and mount are removed.
-- The image was built locally for arm64. CI builds amd64. The live rollout and home lab cleanup are still outstanding.
+- The image was built locally for arm64. CI built the amd64 image for the cluster.
+- The published image rolled out with its routine identical to the mounted copy. After Eric approved it, the home lab ConfigMap, volume, mount and duplicate file were removed. The app restarted without the mount, passed its health check and served the repository's routine.
