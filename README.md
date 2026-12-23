@@ -4,7 +4,7 @@ A single-user lifting log for a home gym. Record reps as you finish each set, re
 
 **Workout logging.** The Go app saves sets in PostgreSQL. The standalone prototype remains separate.
 
-See the [home server setup and one-time spreadsheet import guide](DEPLOYMENT.md). The Go and HTMX app can run in Docker on a home server with local PostgreSQL, a mounted YAML routine and a one-way Google Sheets backup. Restrict access to the trusted home network or an authenticated reverse proxy.
+See the [home server setup and one-time spreadsheet import guide](DEPLOYMENT.md). The Go and HTMX app can run in Docker on a home server with local PostgreSQL, a YAML routine and a one-way Google Sheets backup. Restrict access to the trusted home network or an authenticated reverse proxy.
 
 Keep workout history and Google credentials outside version control.
 
@@ -56,7 +56,7 @@ After editing SQL in migrations/ or queries/, run `go generate ./...` with sqlc 
 
 ## Routine configuration
 
-The server reads routine.yaml from the working directory at startup. Set ROUTINE_PATH to override it with a mounted file. Restart after editing. Expand an exercise on the Workout tab to see its instructions.
+The server reads routine.yaml from the working directory at startup. Set ROUTINE_PATH to use a different file. The Docker image includes this repository's routine.yaml at /config/routine.yaml. Mounting a directory over /config replaces it, so that directory must contain its own routine.yaml. Restart after editing. Expand an exercise on the Workout tab to see its instructions.
 
 - Under days, list exercise keys in workout order under full weekday names. Keep keys stable when renaming exercises. Use distinct keys for variations that progress independently.
 - Define each key under exercises. Use [minimum, maximum] for sets and target, repeating the same number for fixed prescriptions. Only optional exercises can have a zero set minimum.

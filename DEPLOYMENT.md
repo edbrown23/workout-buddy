@@ -1,6 +1,6 @@
 # Workout Buddy home server handoff
 
-> The live install runs on the home lab Kubernetes cluster, not Compose. Pushes to main are tested, published to `ghcr.io/edbrown23/workout-buddy` by `.github/workflows/test.yml` and deployed by Flux. The manifests and the live routine.yaml are in the separate home lab repository. The steps below cover a standalone Docker Compose install.
+> The live install runs on the home lab Kubernetes cluster, not Compose. Pushes to main are tested, published to `ghcr.io/edbrown23/workout-buddy` by `.github/workflows/test.yml` and deployed by Flux. The image includes routine.yaml from this repository, so pushing a routine change deploys it too. The manifests are in the separate home lab repository. The steps below cover a standalone Docker Compose install.
 
 Run these steps on the home server unless marked **Mac**. The example assumes Linux, Bash, Docker with Compose v2, normal rootful UID mapping, and a new dedicated PostgreSQL instance. Use a checkout containing Dockerfile, .dockerignore and compose.yaml. If the deployment changes are still under review, use the local working tree or transfer the reviewed source files explicitly. A clone of the previous commit will lack these files.
 
