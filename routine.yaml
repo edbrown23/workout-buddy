@@ -9,20 +9,17 @@ days:
     - overhead_press
     - incline_barbell_bench
     - lateral_raise
-    - db_overhead_triceps_extension
   Thursday:
     - back_squat_easy
     - deadlift
     - romanian_deadlift
-    - side_plank
+    - hanging_leg_raise
   Friday:
     - barbell_row
     - incline_db_press
     - single_arm_db_row
     - db_curl
     - rear_delt_fly
-    - plank
-    - lying_leg_raise
     - hammer_curl
 
 exercises:
@@ -128,14 +125,13 @@ exercises:
     instructions: "After easy squats. Adjust to readiness; no need to match squat progression."
   romanian_deadlift:
     name: Romanian Deadlift
-    sets: [0, 3]
+    sets: [3, 3]
     target: [8, 8]
     unit: reps
     load: lb
     rir: 3
     increments: [5]
-    optional: true
-    instructions: "Optional only if hip/back recovery is good. Start at zero if fatigue is accumulating."
+    instructions: "Controlled hinge after deadlifts; reduce weight if hip or back fatigue is accumulating."
   side_plank:
     name: Side Plank
     sets: [2, 3]
@@ -144,7 +140,7 @@ exercises:
     load: bodyweight
     increments: []
     optional: true
-    instructions: "Optional Thursday core; comfortable, controlled holds."
+    instructions: "Optional core; comfortable, controlled holds."
   barbell_row:
     name: Barbell Row
     sets: [4, 4]
@@ -188,7 +184,7 @@ exercises:
     unit: seconds
     load: bodyweight
     increments: []
-    instructions: "Friday core; stop before position deteriorates."
+    instructions: "Stop before position deteriorates."
   lying_leg_raise:
     name: Lying Leg Raise
     sets: [3, 3]
@@ -197,7 +193,7 @@ exercises:
     load: bodyweight
     rir: 2
     increments: []
-    instructions: "Pair with planks; use a comfortable range."
+    instructions: "Use a comfortable range."
   hammer_curl:
     name: Hammer Curl
     sets: [2, 2]
@@ -217,4 +213,31 @@ exercises:
     rir: 2
     increments: [2.5]
     optional: true
-    instructions: "Optional Tuesday extra; record the single dumbbell weight."
+    instructions: "Optional extra; record the single dumbbell weight."
+  hanging_leg_raise:
+    name: Hanging Leg Raise
+    sets: [3, 3]
+    target: [8, 12]
+    unit: reps
+    load: bodyweight
+    rir: 2
+    increments: []
+    instructions: "Controlled reps without swinging; bend the knees if needed."
+  db_skullcrushers:
+    name: DB Skullcrushers
+    sets: [3, 3]
+    target: [10, 12]
+    unit: reps
+    load: per_dumbbell
+    rir: 2
+    increments: [2.5]
+    instructions: "Keep upper arms still; record weight per dumbbell."
+  bicep_21s:
+    name: Bicep 21s
+    sets: [3, 3]
+    target: [21, 21]
+    unit: reps
+    load: lb
+    rir: 1
+    increments: [2.5]
+    instructions: "One set is 7 lower-half, 7 upper-half and 7 full reps, logged as 21. Record total bar weight."

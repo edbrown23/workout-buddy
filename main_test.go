@@ -99,7 +99,7 @@ func TestSchedule(t *testing.T) {
 	w := httptest.NewRecorder()
 	routes(nil, cfg, nil).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
 	html := w.Body.String()
-	if !strings.Contains(html, "RIR 4+") || !strings.Contains(html, "seconds/side") {
+	if !strings.Contains(html, "RIR 4+") || !strings.Contains(html, "reps/side") {
 		t.Fatal(html)
 	}
 }
