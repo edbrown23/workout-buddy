@@ -19,6 +19,7 @@ Make recording a normal set a single tap. Keep the lifter in control of progress
 - [011 · Installable app](011-installable-app.md) — Install on a phone home screen and open full screen. Still requires the home server.
 - [012 · Per-set rep progression](012-per-set-rep-progression.md) — Complete: per-working-set reps with labeled load segments; Weight and timed views retained.
 - [013 · Start workouts on the first saved set](013-start-on-first-set.md) — Preview any routine without creating a workout. Date it when the first set is saved.
+- [014 · Routine update](014-routine-update.md) — Revise Tuesday, Thursday and Friday, and add two catalog exercises.
 
 ## Deferred features
 
